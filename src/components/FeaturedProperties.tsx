@@ -8,6 +8,7 @@ import { fetchProperties } from '@/lib/api';
 import PropertyFilters, { FilterState } from './PropertyFilters';
 import { useLanguage } from '@/lib/i18n';
 import { cloudinaryResize } from '@/lib/cloudinary';
+import { displayUsdPrice, hasCount, PriceLang } from '@/lib/format-price';
 
 type CategoryTab = 'all' | 'residential' | 'investment' | 'vacation';
 
@@ -226,9 +227,9 @@ export default function FeaturedProperties({ initialProperties }: { initialPrope
 
                 {/* Details */}
                 <div className="flex gap-4 text-navy-900/70 text-xs mb-3">
-                  <span>{property.beds} {t('properties.beds')}</span>
-                  <span>{property.baths} {t('properties.baths')}</span>
-                  <span>{property.area}</span>
+                  {hasCount(property.beds) && <span>{property.beds} {t('properties.beds')}</span>}
+                  {hasCount(property.baths) && <span>{property.baths} {t('properties.baths')}</span>}
+                  {property.area && <span>{property.area}</span>}
                 </div>
 
                 {/* Expected ROI */}
@@ -243,7 +244,7 @@ export default function FeaturedProperties({ initialProperties }: { initialPrope
                 {/* Price */}
                 <div className="pt-3 border-t border-navy-900/10 flex items-baseline justify-between mt-auto">
                   <span className="text-navy-900 font-heading text-xl">{property.price}</span>
-                  <span className="text-navy-900/70 text-sm">{property.priceUsd}</span>
+                  <span className="text-navy-900/70 text-sm">{displayUsdPrice(property, language as PriceLang)}</span>
                 </div>
               </div>
             </motion.div>

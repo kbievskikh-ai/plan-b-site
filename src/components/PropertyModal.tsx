@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Property } from '@/data/properties';
 import { XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { cloudinaryResize } from '@/lib/cloudinary';
+import { useLanguage } from '@/lib/i18n';
+import { displayUsdPrice, hasCount, PriceLang } from '@/lib/format-price';
 
 interface PropertyModalProps {
   property: Property | null;
@@ -13,6 +15,7 @@ interface PropertyModalProps {
 
 export default function PropertyModal({ property, isOpen, onClose }: PropertyModalProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const { language } = useLanguage();
 
   if (!isOpen || !property) return null;
 
@@ -110,7 +113,7 @@ export default function PropertyModal({ property, isOpen, onClose }: PropertyMod
                 </h2>
                 <div className="flex items-baseline gap-4">
                   <span className="text-navy-900 font-heading text-2xl">{property.price}</span>
-                  <span className="text-navy-900/50">{property.priceUsd}</span>
+                  <span className="text-navy-900/50">{displayUsdPrice(property, language as PriceLang)}</span>
                   {property.expectedROI && (
                     <span className="text-gold-600 font-medium text-sm">
                       ROI: {property.expectedROI}
@@ -121,19 +124,25 @@ export default function PropertyModal({ property, isOpen, onClose }: PropertyMod
             </div>
 
             {/* Property details grid */}
-            <div className="grid grid-cols-3 gap-6 mb-8 p-6 bg-cream-50 rounded-lg">
-              <div className="text-center">
-                <div className="text-navy-900 font-heading text-2xl mb-1">{property.beds}</div>
-                <div className="text-navy-900/60 text-sm uppercase tracking-wider">Bedrooms</div>
-              </div>
-              <div className="text-center">
-                <div className="text-navy-900 font-heading text-2xl mb-1">{property.baths}</div>
-                <div className="text-navy-900/60 text-sm uppercase tracking-wider">Bathrooms</div>
-              </div>
-              <div className="text-center">
-                <div className="text-navy-900 font-heading text-2xl mb-1">{property.area}</div>
-                <div className="text-navy-900/60 text-sm uppercase tracking-wider">Total Area</div>
-              </div>
+            <div className="flex flex-wrap justify-around gap-6 mb-8 p-6 bg-cream-50 rounded-lg">
+              {hasCount(property.beds) && (
+                <div className="text-center">
+                  <div className="text-navy-900 font-heading text-2xl mb-1">{property.beds}</div>
+                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">Bedrooms</div>
+                </div>
+              )}
+              {hasCount(property.baths) && (
+                <div className="text-center">
+                  <div className="text-navy-900 font-heading text-2xl mb-1">{property.baths}</div>
+                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">Bathrooms</div>
+                </div>
+              )}
+              {property.area && (
+                <div className="text-center">
+                  <div className="text-navy-900 font-heading text-2xl mb-1">{property.area}</div>
+                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">Total Area</div>
+                </div>
+              )}
             </div>
 
             {/* Description */}
