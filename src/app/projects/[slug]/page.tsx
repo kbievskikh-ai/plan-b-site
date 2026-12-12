@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPropertyBySlug, getAllProperties } from '@/lib/properties-server';
 import { isHiddenProjectSlug } from '@/lib/hidden-projects';
+import { roundToThousands } from '@/lib/format-price';
 import ProjectPageWrapper from './ProjectPageWrapper';
 
 // Пересобирать страницу раз в час (данные о ценах/наличии меняются нечасто)
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const priceLabel = p.priceUsdNum > 0 ? `$${p.priceUsdNum.toLocaleString('en-US')}` : p.price || '';
+  const priceLabel = p.priceUsdNum > 0 ? `$${roundToThousands(p.priceUsdNum).toLocaleString('en-US')}` : p.price || '';
   const title = `${p.title} — ${p.location} | Plan B Brazil`;
   const description = (
     p.description ||
@@ -155,7 +156,7 @@ export default async function ProjectPage({ params }: Props) {
           <p>
             {p.location}, {p.region}, Santa Catarina, Brazil
           </p>
-          {p.priceUsdNum > 0 && <p>Price: from ${p.priceUsdNum.toLocaleString('en-US')}</p>}
+          {p.priceUsdNum > 0 && <p>Price: from ${roundToThousands(p.priceUsdNum).toLocaleString('en-US')}</p>}
           {p.price && <p>Price BRL: {p.price}</p>}
           {p.area && <p>Area: {p.area}</p>}
           {p.beds > 0 && <p>Bedrooms: {p.beds}</p>}

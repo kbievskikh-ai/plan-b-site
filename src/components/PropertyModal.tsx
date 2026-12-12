@@ -5,7 +5,7 @@ import { Property } from '@/data/properties';
 import { XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { cloudinaryResize } from '@/lib/cloudinary';
 import { useLanguage } from '@/lib/i18n';
-import { displayUsdPrice, hasCount, PriceLang } from '@/lib/format-price';
+import { displayUsdPrice, hasCount, bedsTitle, bathsTitle, areaTitle, PriceLang } from '@/lib/format-price';
 
 interface PropertyModalProps {
   property: Property | null;
@@ -128,19 +128,19 @@ export default function PropertyModal({ property, isOpen, onClose }: PropertyMod
               {hasCount(property.beds) && (
                 <div className="text-center">
                   <div className="text-navy-900 font-heading text-2xl mb-1">{property.beds}</div>
-                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">Bedrooms</div>
+                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">{bedsTitle(language as PriceLang)}</div>
                 </div>
               )}
               {hasCount(property.baths) && (
                 <div className="text-center">
                   <div className="text-navy-900 font-heading text-2xl mb-1">{property.baths}</div>
-                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">Bathrooms</div>
+                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">{bathsTitle(language as PriceLang)}</div>
                 </div>
               )}
               {property.area && (
                 <div className="text-center">
                   <div className="text-navy-900 font-heading text-2xl mb-1">{property.area}</div>
-                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">Total Area</div>
+                  <div className="text-navy-900/60 text-sm uppercase tracking-wider">{areaTitle(language as PriceLang)}</div>
                 </div>
               )}
             </div>

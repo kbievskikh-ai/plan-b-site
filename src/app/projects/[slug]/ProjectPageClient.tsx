@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Head from 'next/head';
 import { cloudinaryResize } from '@/lib/cloudinary';
+import { formatBeds, formatBaths, formatUnitBeds, hasCount, roundToThousands } from '@/lib/format-price';
 
 type Lang = 'en' | 'ru' | 'pt' | 'es';
 
@@ -508,7 +509,7 @@ const SPOT_III_UNITS: { type: string; areaMin: number; areaMax: number; bedrooms
 ];
 
 const VIVACE_UNITS: { type: string; areaMin: number; areaMax: number; bedrooms: number; bathrooms: number; floorPlan: string; label: Record<Lang, string>; priceMin: number; priceMax: number; yieldPct: number }[] = [
-  { type: 'Studio — 52 m²', areaMin: 52, areaMax: 52, bedrooms: 1, bathrooms: 1, floorPlan: '/floor-plans/vivace/vivace_page_3.jpg',
+  { type: 'Studio — 52 m²', areaMin: 52, areaMax: 52, bedrooms: 0, bathrooms: 1, floorPlan: '/floor-plans/vivace/vivace_page_3.jpg',
     label: { en: 'Studio — 52 m²', ru: 'Студия — 52 м²', pt: 'Studio — 52 m²', es: 'Studio — 52 m²' }, priceMin: 1201510, priceMax: 1201510, yieldPct: 0.08 },
   { type: '1BR — 54.6 m²', areaMin: 54, areaMax: 55, bedrooms: 1, bathrooms: 1, floorPlan: '/floor-plans/vivace/vivace_page_3.jpg',
     label: { en: '1BR — 54.6 m²', ru: '1BR — 54.6 м²', pt: '1BR — 54.6 m²', es: '1BR — 54.6 m²' }, priceMin: 1823280, priceMax: 1823280, yieldPct: 0.07 },
@@ -1185,12 +1186,15 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
                   <div style={{ fontSize: 11, color: '#aaa', marginTop: 2 }}>{property.installments_count ? (lang === 'ru' ? `${property.installments_count} месяцев рассрочка` : lang === 'pt' ? `${property.installments_count} meses parcelado` : `${property.installments_count} months installment`) : ''}</div>
                 </div>
               )}
-              {(property.beds || property.parking_spaces) && (
+              {(hasCount(property.beds) || hasCount(property.baths) || hasCount(property.parking_spaces)) && (
                 <div style={{ background: '#fff', borderRadius: 10, padding: '18px 20px', border: '1px solid #e5e5e5' }}>
                   <div style={{ fontSize: 11, color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>{lang === 'ru' ? 'Комплектация' : lang === 'pt' ? 'Especificações' : 'Specs'}</div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: NAVY, marginTop: 4 }}>
-                    {property.beds ? `${property.beds} ${lang === 'ru' ? 'сьютов' : lang === 'pt' ? 'suítes' : 'suites'}` : ''}
-                    {property.parking_spaces ? ` · ${property.parking_spaces} ${lang === 'ru' ? 'парковок' : lang === 'pt' ? 'vagas' : 'parking'}` : ''}
+                    {[
+                      hasCount(property.beds) ? formatBeds(property.beds, lang) : '',
+                      hasCount(property.baths) ? formatBaths(property.baths, lang) : '',
+                      hasCount(property.parking_spaces) ? `${property.parking_spaces} ${lang === 'ru' ? 'парковок' : lang === 'pt' ? 'vagas' : lang === 'es' ? 'plazas' : 'parking'}` : '',
+                    ].filter(Boolean).join(' · ')}
                   </div>
                 </div>
               )}
@@ -1257,13 +1261,7 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
         {/* UNITS / APARTMENTS */}
         {activeTab === 'units' && (() => {
           const unitCards = getUnitTypes(property, lang, slug);
-          const bedLabels = lang === 'ru'
-            ? { 0: 'Студия', 1: '1 спальня', 2: '2 спальни', 3: '3 спальни' }
-            : lang === 'pt'
-            ? { 0: 'Studio', 1: '1 Quarto', 2: '2 Quartos', 3: '3 Quartos' }
-            : lang === 'es'
-            ? { 0: 'Studio', 1: '1 Dormitorio', 2: '2 Dormitorios', 3: '3 Dormitorios' }
-            : { 0: 'Studio', 1: '1 Bed', 2: '2 Bed', 3: '3 Bed' };
+          const bedLabels = (n: number) => formatUnitBeds(n, lang);
 
           return (
             <div>
@@ -1288,7 +1286,7 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
                       color: unitFilter === String(n) ? NAVY : '#888',
                       fontSize: 13, fontWeight: unitFilter === String(n) ? 700 : 400, cursor: 'pointer',
                     }}
-                  >{bedLabels[n as keyof typeof bedLabels]}</button>
+                  >{bedLabels(n)}</button>
                 ))}
               </div>
 
@@ -1346,14 +1344,14 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
                             padding: '3px 10px', borderRadius: 4, fontSize: 11, fontWeight: 600,
                             background: 'rgba(212,175,55,0.1)', color: GOLD,
                           }}>
-                            {bedLabels[u.bedrooms as keyof typeof bedLabels]}
+                            {bedLabels(u.bedrooms)}
                           </div>
                         </div>
 
                         {/* Specs row */}
                         <div style={{ display: 'flex', gap: 16, marginBottom: 12, fontSize: 12, color: '#888' }}>
                           <span>📐 {u.areaMin === u.areaMax ? `${u.areaMin} m²` : `${u.areaMin}–${u.areaMax} m²`}</span>
-                          <span>🚿 {u.bathrooms} {t.baths}</span>
+                          {hasCount(u.bathrooms) && <span>🚿 {formatBaths(u.bathrooms, lang)}</span>}
                         </div>
 
                         {/* Price */}
@@ -1363,7 +1361,7 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
                               <>
                                 <div style={{ fontSize: 11, color: '#aaa' }}>{t.from}</div>
                                 <div style={{ fontSize: 18, fontWeight: 700, color: NAVY }}>{formatBrl(u.priceMin)}</div>
-                                <div style={{ fontSize: 12, color: '#888' }}>{formatUsd(brlToUsd(u.priceMin))} USD</div>
+                                <div style={{ fontSize: 12, color: '#888' }}>{formatUsd(roundToThousands(brlToUsd(u.priceMin)))} USD</div>
                               </>
                             ) : (
                               <>
@@ -1449,14 +1447,14 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
                     <div style={{ fontWeight: 700, color: NAVY, fontSize: 15, marginBottom: 6 }}>{u.label || u.type}</div>
                     <div style={{ display: 'flex', gap: 12, fontSize: 12, color: '#888', marginBottom: 8 }}>
                       <span>📐 {u.areaMin === u.areaMax ? `${u.areaMin} m²` : `${u.areaMin}–${u.areaMax} m²`}</span>
-                      <span>🛏 ${u.bedrooms} ${t.suites === 'suites' ? 'bed' : ''}</span>
-                      <span>🚿 ${u.bathrooms}</span>
+                      <span>🛏 {formatUnitBeds(u.bedrooms, lang)}</span>
+                      {hasCount(u.bathrooms) && <span>🚿 {formatBaths(u.bathrooms, lang)}</span>}
                     </div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: NAVY }}>
                       {formatBrl(u.priceMin)}{u.priceMax > u.priceMin ? ` — ${formatBrl(u.priceMax)}` : ''}
                     </div>
                     <div style={{ fontSize: 12, color: '#888' }}>
-                      {formatUsd(brlToUsd(u.priceMin))}{u.priceMax > u.priceMin ? ` — ${formatUsd(brlToUsd(u.priceMax))}` : ''} USD
+                      {formatUsd(roundToThousands(brlToUsd(u.priceMin)))}{u.priceMax > u.priceMin ? ` — ${formatUsd(roundToThousands(brlToUsd(u.priceMax)))}` : ''} USD
                     </div>
                   </div>
                 </div>

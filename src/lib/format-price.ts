@@ -11,9 +11,15 @@ export function brlToUsd(brl: number): number {
 
 const NBSP = '\u00A0';
 
+// «от ...» округляем до тысяч: $112 319 → $112 000. R$ не округляем.
+export function roundToThousands(n: number): number {
+  const r = Math.round(n / 1000) * 1000;
+  return r > 0 ? r : Math.round(n);
+}
+
 export function formatUsdFrom(amount: number, lang: PriceLang): string {
   if (!amount || amount <= 0) return '';
-  const n = Math.round(amount);
+  const n = roundToThousands(amount);
   if (lang === 'ru') {
     const s = n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
     return `от${NBSP}$${s}`;
@@ -76,14 +82,35 @@ function ruPlural(n: number, one: string, few: string, many: string): string {
   return many;
 }
 
-export function formatBeds(n: number, lang: PriceLang): string {
+export type CountLang = PriceLang | 'es';
+
+export function formatBeds(n: number, lang: CountLang): string {
   if (lang === 'ru') return `${n} ${ruPlural(n, 'спальня', 'спальни', 'спален')}`;
   if (lang === 'pt') return `${n} ${n === 1 ? 'quarto' : 'quartos'}`;
+  if (lang === 'es') return `${n} ${n === 1 ? 'dormitorio' : 'dormitorios'}`;
   return `${n} ${n === 1 ? 'bedroom' : 'bedrooms'}`;
 }
 
-export function formatBaths(n: number, lang: PriceLang): string {
+export function formatBaths(n: number, lang: CountLang): string {
   if (lang === 'ru') return `${n} ${ruPlural(n, 'санузел', 'санузла', 'санузлов')}`;
   if (lang === 'pt') return `${n} ${n === 1 ? 'banheiro' : 'banheiros'}`;
+  if (lang === 'es') return `${n} ${n === 1 ? 'baño' : 'baños'}`;
   return `${n} ${n === 1 ? 'bathroom' : 'bathrooms'}`;
+}
+
+// Подписи полей (для сеток «Спальни / Санузлы / Площадь»).
+export function bedsTitle(lang: CountLang): string {
+  return { ru: 'Спальни', pt: 'Quartos', es: 'Dormitorios', en: 'Bedrooms' }[lang];
+}
+export function bathsTitle(lang: CountLang): string {
+  return { ru: 'Санузлы', pt: 'Banheiros', es: 'Baños', en: 'Bathrooms' }[lang];
+}
+export function areaTitle(lang: CountLang): string {
+  return { ru: 'Площадь', pt: 'Área total', es: 'Área total', en: 'Total area' }[lang];
+}
+
+// Юнит: 0 спален = студия, иначе обычное склонение.
+export function formatUnitBeds(n: number, lang: CountLang): string {
+  if (n === 0) return { ru: 'Студия', pt: 'Estúdio', es: 'Estudio', en: 'Studio' }[lang];
+  return formatBeds(n, lang);
 }
