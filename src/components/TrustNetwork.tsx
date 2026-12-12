@@ -33,6 +33,8 @@ const LOGOS = [
   { img: '/images/trust/logo-swoi.jpg', alt: 'SWOI' },
   { img: '/images/trust/logo-mipif.jpg', alt: 'MIPIF' },
   { img: '/images/trust/logo-alphaplan.jpg', alt: 'Alphaplan' },
+  { img: '/partners/gralha-imoveis-logo.jpg', alt: 'Gralha Imóveis', href: 'https://www.gralhaimoveis.com.br/' },
+  { img: '/partners/dashcity-logo.jpg', alt: 'DASHCiTY', href: 'https://dashcity.com.br/' },
 ];
 
 export default function TrustNetwork() {
@@ -98,20 +100,29 @@ export default function TrustNetwork() {
             <div className="w-8 h-[1px] bg-navy-900/15" />
           </div>
           <div className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {LOGOS.map((logo) => (
-              <div
-                key={logo.alt}
-                className="bg-white rounded-xl border border-navy-100 h-20 flex items-center justify-center px-4 py-3 hover:shadow-md transition-shadow duration-300 shrink-0 w-[42%] sm:w-auto snap-start"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={logo.img}
-                  alt={logo.alt}
-                  className="max-w-full max-h-full object-contain"
-                  style={'darkIcon' in logo && logo.darkIcon ? { color: '#14213D' } : undefined}
-                />
-              </div>
-            ))}
+            {LOGOS.map((logo) => {
+              const content = (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logo.img}
+                    alt={logo.alt}
+                    className="max-w-full max-h-full object-contain"
+                    style={'darkIcon' in logo && logo.darkIcon ? { color: '#14213D' } : undefined}
+                  />
+                </>
+              );
+              const cardClass = "bg-white rounded-xl border border-navy-100 h-20 flex items-center justify-center px-4 py-3 hover:shadow-md transition-shadow duration-300 shrink-0 w-[42%] sm:w-auto snap-start";
+              return 'href' in logo && logo.href ? (
+                <a key={logo.alt} href={logo.href} target="_blank" rel="noopener noreferrer" className={cardClass}>
+                  {content}
+                </a>
+              ) : (
+                <div key={logo.alt} className={cardClass}>
+                  {content}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -14,14 +14,11 @@ import type { Property } from '@/data/properties';
 const AboutKonstantin = dynamic(() => import('@/components/AboutKonstantin'), { ssr: true });
 const BricsAwardSection = dynamic(() => import('@/components/BricsAwardSection'), { ssr: true });
 const TrustNetwork = dynamic(() => import('@/components/TrustNetwork'), { ssr: true });
-const Partners = dynamic(() => import('@/components/Partners'), { ssr: true });
 const FeaturedProperties = dynamic(() => import('@/components/FeaturedProperties'), { ssr: true });
 const WhyBrazil = dynamic(() => import('@/components/WhyBrazil'), { ssr: true });
 const RealParquePromo = dynamic(() => import('@/components/RealParquePromo'), { ssr: true });
-const PlanBTools = dynamic(() => import('@/components/PlanBTools'), { ssr: true });
 const ResearchInsights = dynamic(() => import('@/components/ResearchInsights'), { ssr: true });
 const FAQ = dynamic(() => import('@/components/FAQ'), { ssr: true });
-const AdditionalFreeTools = dynamic(() => import('@/components/AdditionalFreeTools'), { ssr: true });
 const ConsultationCTA = dynamic(() => import('@/components/ConsultationCTA'), { ssr: true });
 
 export default function SectionManager({ initialProperties }: { initialProperties?: Property[] }) {
@@ -35,14 +32,11 @@ export default function SectionManager({ initialProperties }: { initialPropertie
         <AboutKonstantin />
         <BricsAwardSection />
         <TrustNetwork />
-        <Partners />
-        <PlanBTools />
         <RealParquePromo />
         <FeaturedProperties initialProperties={initialProperties} />
         <WhyBrazil />
         <ResearchInsights />
         <FAQ />
-        <AdditionalFreeTools />
         <ConsultationCTA />
       </>
     );
@@ -55,14 +49,11 @@ export default function SectionManager({ initialProperties }: { initialPropertie
       {show('section_about') && <AboutKonstantin />}
       {show('section_about') && <BricsAwardSection />}
       {show('section_about') && <TrustNetwork />}
-      {show('section_about') && <Partners />}
-      <PlanBTools />
       <RealParquePromo />
       {show('section_featured_properties') && <FeaturedProperties initialProperties={initialProperties} />}
       {show('section_why_brazil') && <WhyBrazil />}
       <ResearchInsights />
       {show('section_faq') && <FAQ />}
-      <AdditionalFreeTools />
       <ConsultationCTA />
     </>
   );

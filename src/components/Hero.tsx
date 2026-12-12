@@ -88,19 +88,20 @@ export default function Hero({ mediaUrl, mediaType }: HeroProps) {
             {t('hero.subtitle')}
           </p>
 
-          {/* CTA Buttons */}
+          {/* CTA Buttons — Telegram is primary (gold fill), calculator is secondary
+              (outline). Telegram comes first so it stacks on top on mobile. */}
           <div className="hero-anim-cta flex flex-col sm:flex-row gap-4">
             <a
-              href="#calculator"
+              href="https://t.me/kbievskikh" target="_blank" rel="noopener noreferrer"
               className="btn-gold text-center transition-transform duration-200 hover:scale-105 active:scale-95"
             >
-              {t('hero.calculateInvestment')}
+              {t('hero.requestConsultation')}
             </a>
             <a
-              href="https://t.me/kbievskikh" target="_blank" rel="noopener noreferrer"
+              href="/calculator.html"
               className="btn-outline text-center transition-transform duration-200 hover:scale-105 active:scale-95"
             >
-              {t('hero.requestConsultation')}
+              {t('hero.calculateInvestment')}
             </a>
           </div>
         </div>

@@ -51,6 +51,18 @@ export default function Header() {
 
   const navItems = allNavItems.filter(item => !item.section || show(item.section));
 
+  const toolsMain = [
+    { label: t('nav.toolsCalculator'), href: '/calculator.html' },
+    { label: t('nav.toolsRegionsReport'), href: '/ideal-regions' },
+    { label: t('nav.toolsFitScore'), href: '/brazil-fit-score' },
+  ];
+  const toolsExtra = [
+    { label: t('nav.toolsVisaPath'), href: '/visa-path' },
+    { label: t('nav.toolsBirthCalc'), href: '/birth-calculator' },
+  ];
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
@@ -105,7 +117,42 @@ export default function Header() {
                 <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-gold-400 group-hover:w-full transition-all duration-300" />
               </a>
             ))}
-            
+
+            {/* Tools dropdown */}
+            <div className="relative" onMouseEnter={() => setToolsOpen(true)} onMouseLeave={() => setToolsOpen(false)}>
+              <button
+                onClick={() => setToolsOpen(!toolsOpen)}
+                className="flex items-center gap-1 text-white/70 hover:text-gold-400 text-sm tracking-wider uppercase transition-all duration-300"
+              >
+                {t('nav.tools')}
+                <svg className={`w-3 h-3 transition-transform ${toolsOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              {toolsOpen && (
+                <div className="absolute top-full pt-2 right-0 z-50">
+                  <div className="w-64 bg-navy-900 border border-white/10 rounded shadow-lg overflow-hidden">
+                    <div className="px-4 pt-3 pb-1 text-[10px] tracking-[0.2em] uppercase text-gold-400/70 font-semibold">
+                      {t('nav.toolsMainGroup')}
+                    </div>
+                    {toolsMain.map((item) => (
+                      <a key={item.href} href={item.href} className="block px-4 py-2 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+                        {item.label}
+                      </a>
+                    ))}
+                    <div className="mt-1 border-t border-white/10 px-4 pt-3 pb-1 text-[10px] tracking-[0.2em] uppercase text-gold-400/70 font-semibold">
+                      {t('nav.toolsExtraGroup')}
+                    </div>
+                    {toolsExtra.map((item) => (
+                      <a key={item.href} href={item.href} className="block px-4 py-2 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+                        {item.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Language Switcher */}
             <div className="relative">
               <button
@@ -244,11 +291,47 @@ export default function Header() {
                   {item.label}
                 </a>
               ))}
+
+              {/* Tools accordion */}
+              <div style={menuOpen ? { animationDelay: `${navItems.length * 0.1}s` } : undefined} className={menuOpen ? "header-anim-item" : ""}>
+                <button
+                  type="button"
+                  onClick={() => setMobileToolsOpen(!mobileToolsOpen)}
+                  aria-expanded={mobileToolsOpen}
+                  className="w-full flex items-center justify-between py-3 text-white/70 hover:text-gold-400 text-sm tracking-wider uppercase"
+                >
+                  {t('nav.tools')}
+                  <svg className={`w-4 h-4 transition-transform duration-300 ${mobileToolsOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div className="overflow-hidden transition-all duration-300 ease-in-out" style={{ maxHeight: mobileToolsOpen ? '320px' : '0px' }}>
+                  <div className="pb-3 pl-4">
+                    <div className="text-[10px] tracking-[0.2em] uppercase text-gold-400/60 font-semibold pt-1 pb-2">
+                      {t('nav.toolsMainGroup')}
+                    </div>
+                    {toolsMain.map((item) => (
+                      <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="block py-2 text-white/60 hover:text-gold-400 text-sm">
+                        {item.label}
+                      </a>
+                    ))}
+                    <div className="text-[10px] tracking-[0.2em] uppercase text-gold-400/60 font-semibold pt-3 pb-2 border-t border-white/5 mt-1">
+                      {t('nav.toolsExtraGroup')}
+                    </div>
+                    {toolsExtra.map((item) => (
+                      <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="block py-2 text-white/60 hover:text-gold-400 text-sm">
+                        {item.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <div className="flex items-center gap-3 mt-4">
                 <a
                   href="https://t.me/kbievskikh" target="_blank" rel="noopener noreferrer"
                   onClick={() => setMenuOpen(false)}
-                  style={menuOpen ? { animationDelay: `${navItems.length * 0.1}s` } : undefined}
+                  style={menuOpen ? { animationDelay: `${(navItems.length + 1) * 0.1}s` } : undefined}
                   className={`btn-gold inline-block ${menuOpen ? "header-anim-item" : ""}`}
                 >
                   {t('nav.getConsultation')}
@@ -256,7 +339,7 @@ export default function Header() {
                 <a
                   href="https://wa.me/5548988117424" target="_blank" rel="noopener noreferrer"
                   onClick={() => setMenuOpen(false)}
-                  style={menuOpen ? { animationDelay: `${(navItems.length + 1) * 0.1}s` } : undefined}
+                  style={menuOpen ? { animationDelay: `${(navItems.length + 2) * 0.1}s` } : undefined}
                   className={`px-4 py-2 border border-white/20 rounded text-white/70 text-sm inline-block ${menuOpen ? "header-anim-item" : ""}`}
                   aria-label="WhatsApp"
                 >
