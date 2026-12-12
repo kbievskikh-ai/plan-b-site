@@ -2,6 +2,13 @@
 // RU: «от $370 000» · EN: «from $370,000» · PT: «a partir de US$ 370.000»
 export type PriceLang = 'ru' | 'en' | 'pt';
 
+// Курс для расчёта USD из BRL, если в базе нет цены в USD. Менять только здесь.
+export const USD_BRL_RATE = 5.7;
+
+export function brlToUsd(brl: number): number {
+  return brl > 0 ? Math.round(brl / USD_BRL_RATE) : 0;
+}
+
 const NBSP = '\u00A0';
 
 export function formatUsdFrom(amount: number, lang: PriceLang): string {
@@ -58,4 +65,25 @@ const BEDS_LABEL_OVERRIDE: Record<string, Record<PriceLang, string>> = {
 
 export function bedsLabelOverride(slug: string | undefined, lang: PriceLang): string {
   return (slug && BEDS_LABEL_OVERRIDE[slug]?.[lang]) || '';
+}
+
+// Склонения: RU 1 / 2–4 / 5+ (11–14 → «много»); EN и PT — единственное/множественное.
+function ruPlural(n: number, one: string, few: string, many: string): string {
+  const m100 = n % 100, m10 = n % 10;
+  if (m100 >= 11 && m100 <= 14) return many;
+  if (m10 === 1) return one;
+  if (m10 >= 2 && m10 <= 4) return few;
+  return many;
+}
+
+export function formatBeds(n: number, lang: PriceLang): string {
+  if (lang === 'ru') return `${n} ${ruPlural(n, 'спальня', 'спальни', 'спален')}`;
+  if (lang === 'pt') return `${n} ${n === 1 ? 'quarto' : 'quartos'}`;
+  return `${n} ${n === 1 ? 'bedroom' : 'bedrooms'}`;
+}
+
+export function formatBaths(n: number, lang: PriceLang): string {
+  if (lang === 'ru') return `${n} ${ruPlural(n, 'санузел', 'санузла', 'санузлов')}`;
+  if (lang === 'pt') return `${n} ${n === 1 ? 'banheiro' : 'banheiros'}`;
+  return `${n} ${n === 1 ? 'bathroom' : 'bathrooms'}`;
 }

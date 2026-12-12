@@ -5,7 +5,7 @@
 import { Property } from '@/data/properties';
 import { fetchProperties } from '@/lib/api';
 import { isHiddenProjectSlug } from '@/lib/hidden-projects';
-import { parseMoney } from '@/lib/format-price';
+import { parseMoney, brlToUsd } from '@/lib/format-price';
 
 const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
 
@@ -70,7 +70,7 @@ const parseNum = parseMoney;
 function mapRaw(p: RawProperty, index: number): Property {
   const priceBrl = parseNum(p.price) || parseNum(p.list_price);
   let priceUsdNum = parseNum(p.price_usd);
-  if (!priceUsdNum && priceBrl > 0) priceUsdNum = Math.round(priceBrl / 5.5);
+  if (!priceUsdNum && priceBrl > 0) priceUsdNum = brlToUsd(priceBrl);
 
   // Same tag-based override as src/lib/api.ts so tab filters match client fetch.
   const tag = (p.tag || '').toLowerCase();

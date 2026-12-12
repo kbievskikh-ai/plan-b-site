@@ -1,6 +1,6 @@
 import { Property, properties as fallbackProperties } from '@/data/properties';
 import { isHiddenProjectSlug } from '@/lib/hidden-projects';
-import { parseMoney } from '@/lib/format-price';
+import { parseMoney, brlToUsd } from '@/lib/format-price';
 
 const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
 
@@ -74,7 +74,7 @@ function mapApiProperty(p: ApiProperty, index: number): Property {
   const priceBrl = parsePriceBrl(p.price) || parsePriceBrl(p.list_price);
   let priceUsdNum = parseUsdNum(p.price_usd);
   if (!priceUsdNum && priceBrl > 0) {
-    priceUsdNum = Math.round(priceBrl / 5.5);
+    priceUsdNum = brlToUsd(priceBrl);
   }
 
   // Format price display strings
