@@ -73,6 +73,7 @@ const bonusTools: typeof mainTools = [];
 export default function PlanBTools() {
   const { t } = useLanguage();
   const [fitScoreDone, setFitScoreDone] = useState(false);
+  const [openTool, setOpenTool] = useState<string | null>(null);
 
   useEffect(() => {
     // Check if Fit Score was completed (stored in localStorage)
@@ -92,7 +93,7 @@ export default function PlanBTools() {
   };
 
   return (
-    <section id="tools" className="py-20 bg-navy-900 relative overflow-hidden">
+    <section id="tools" className="py-12 sm:py-16 lg:py-20 bg-navy-900 relative overflow-hidden">
       {/* Subtle accent line */}
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-gold-400/30 to-transparent" />
 
@@ -143,8 +144,71 @@ export default function PlanBTools() {
           </div>
 
           <div className="relative rounded-2xl p-[2px] bg-gradient-to-r from-gold-400/40 via-gold-400/20 to-gold-400/40">
-            <div className="bg-navy-950/60 rounded-2xl p-6 sm:p-8">
-              <div className="grid sm:grid-cols-3 gap-5">
+            <div className="bg-navy-950/60 rounded-2xl p-4 sm:p-8">
+              {/* Mobile: compact accordion rows (icon+name always visible, details expand on tap) */}
+              <div className="sm:hidden divide-y divide-white/[0.06]">
+                {mainTools.map((tool) => {
+                  const isRegionsReport = tool.id === 'regions-report';
+                  const isFitScore = tool.id === 'fit-score';
+                  const isLocked = isRegionsReport && !fitScoreDone;
+                  const isOpen = openTool === tool.id;
+
+                  return (
+                    <div key={tool.id}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenTool(isOpen ? null : tool.id)}
+                        aria-expanded={isOpen}
+                        className="w-full flex items-center gap-4 py-4 text-left"
+                      >
+                        <div className={`w-11 h-11 border flex items-center justify-center flex-shrink-0 [&_svg]:w-6 [&_svg]:h-6 ${tool.accentIcon} ${isLocked ? 'opacity-40' : ''}`}>
+                          {tool.icon}
+                        </div>
+                        <h3 className="font-heading text-base text-white flex-1">{t(tool.nameKey)}</h3>
+                        <svg
+                          className={`w-5 h-5 text-white/40 flex-shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                          fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </button>
+                      <div
+                        className="overflow-hidden transition-all duration-300 ease-in-out"
+                        style={{ maxHeight: isOpen ? '400px' : '0px' }}
+                      >
+                        <div className="pb-5 pl-[60px] pr-2">
+                          <p className="text-white/50 text-sm leading-relaxed mb-4">{t(tool.descKey)}</p>
+                          {isLocked ? (
+                            <div className="flex items-center gap-2 text-sm text-amber-400/60">
+                              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                              </svg>
+                              <span className="text-[11px] leading-relaxed">{t('tools.lockedMessage')}</span>
+                            </div>
+                          ) : (
+                            <a
+                              href={tool.href}
+                              target={tool.href.startsWith('http') ? '_blank' : undefined}
+                              rel={tool.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                              onClick={isFitScore ? handleFitScoreClick : undefined}
+                              className={`inline-flex items-center gap-2 text-sm font-semibold ${tool.accentText}`}
+                            >
+                              {t(tool.ctaKey)}
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                              </svg>
+                            </a>
+                          )}
+                          <p className="text-white/45 text-[11px] leading-relaxed mt-4 pt-4 border-t border-white/[0.06]">{t(tool.nextKey)}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* sm+: original always-expanded grid */}
+              <div className="hidden sm:grid sm:grid-cols-3 gap-5">
                 {mainTools.map((tool, index) => {
                   const isRegionsReport = tool.id === 'regions-report';
                   const isFitScore = tool.id === 'fit-score';

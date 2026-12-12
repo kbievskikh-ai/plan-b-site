@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import StickyWhatsApp from '@/components/StickyWhatsApp';
+import FloatingChat from '@/components/FloatingChat';
 
 const WA_TEXT_RU = 'Здравствуйте! Хочу узнать больше об инвестициях в недвижимость в Бразилии';
 const WA_TEXT_EN = "Hello! I'd like to learn more about real estate investment in Brazil";
@@ -460,7 +460,7 @@ export default function BrazilFitScore() {
 
     return (
       <div className="min-h-screen bg-[#FAF8F5]">
-        <StickyWhatsApp />
+        <FloatingChat />
         {/* Header */}
         <div className="bg-gradient-to-r from-[#009739] via-[#1B2951] to-[#D4AF37] text-white py-4 text-center">
           <div className="font-heading text-sm tracking-[0.25em] text-[#E8C84A]">✦ PLAN B ✦</div>
@@ -600,7 +600,7 @@ export default function BrazilFitScore() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5]">
-      <StickyWhatsApp />
+      <FloatingChat />
       {/* Header */}
       <div className="bg-gradient-to-r from-[#009739] via-[#1B2951] to-[#D4AF37] text-white py-4 text-center">
         <div className="font-heading text-sm tracking-[0.25em] text-[#E8C84A]">✦ PLAN B ✦</div>

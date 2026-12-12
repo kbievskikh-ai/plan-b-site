@@ -1,9 +1,37 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { useLanguage } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import FlagIcon from "@/components/FlagIcon";
+
+function BackToTopButton({ hidden }: { hidden: boolean }) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setVisible(window.scrollY > 800);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const show = visible && !hidden;
+
+  return (
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label="Back to top"
+      tabIndex={show ? 0 : -1}
+      className={`fixed bottom-6 left-6 z-40 w-11 h-11 rounded-full bg-navy-900/90 border border-white/15 text-gold-400 flex items-center justify-center shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-gold-400/50 hover:-translate-y-0.5 ${
+        show ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-2 pointer-events-none"
+      }`}
+    >
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
+  );
+}
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,17 +80,17 @@ export default function Header() {
           {/* Logo */}
           <a
             href="#"
-            className="flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02]"
+            className="flex items-center shrink-0 mr-6 lg:mr-10 transition-transform duration-200 hover:scale-[1.02]"
+            aria-label="Plan B Brazil"
           >
-            <div className="w-10 h-10 gold-gradient rounded-lg flex items-center justify-center">
-              <span className="text-white font-heading font-bold text-lg">B</span>
-            </div>
-            <div>
-              <span className="text-white font-heading text-xl tracking-wide">Plan B</span>
-              <span className="block text-gold-400 text-[10px] tracking-[0.2em] uppercase">
-                Investment Advisory
-              </span>
-            </div>
+            <Image
+              src="/brand/planb-logo-horizontal-dark.svg"
+              alt="Plan B Brazil"
+              width={196}
+              height={60}
+              className="h-10 w-auto"
+              priority
+            />
           </a>
 
           {/* Desktop Nav */}
@@ -239,6 +267,7 @@ export default function Header() {
           </div>
         </div>
       </div>
+      <BackToTopButton hidden={menuOpen} />
     </header>
   );
 }

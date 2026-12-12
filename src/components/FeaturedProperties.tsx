@@ -151,9 +151,11 @@ export default function FeaturedProperties({ initialProperties }: { initialPrope
           </p>
         </div>
 
-        {/* Property Grid */}
+        {/* Property Grid — horizontal swipeable carousel on mobile (snap-x,
+            next card peeks on the right edge as a swipe affordance), full
+            grid from sm breakpoint up. Same content/markup either way. */}
         <motion.div 
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           variants={container}
           initial="hidden"
           animate="show"
@@ -163,7 +165,7 @@ export default function FeaturedProperties({ initialProperties }: { initialPrope
             <motion.div
               key={property.id}
               variants={item}
-              className="group cursor-pointer flex flex-col"
+              className="group cursor-pointer flex flex-col shrink-0 w-[82%] sm:w-auto snap-start"
               onClick={() => {
                 if (property.slug) {
                   router.push(`/projects/${property.slug}`);

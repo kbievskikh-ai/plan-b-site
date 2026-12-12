@@ -97,7 +97,7 @@ export default function Hero({ mediaUrl, mediaType }: HeroProps) {
               {t('hero.calculateInvestment')}
             </a>
             <a
-              href="https://wa.me/5548988117424" target="_blank" rel="noopener noreferrer"
+              href="https://t.me/kbievskikh" target="_blank" rel="noopener noreferrer"
               className="btn-outline text-center transition-transform duration-200 hover:scale-105 active:scale-95"
             >
               {t('hero.requestConsultation')}

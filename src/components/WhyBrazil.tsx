@@ -9,6 +9,7 @@ export default function WhyBrazil() {
   const { t } = useLanguage();
   const videoWrapRef = useRef<HTMLDivElement>(null);
   const [videoInView, setVideoInView] = useState(false);
+  const [openReason, setOpenReason] = useState<number | null>(null);
 
   // Defer the network request for the background video until this section
   // is actually about to enter the viewport, so it never competes with the
@@ -80,7 +81,7 @@ export default function WhyBrazil() {
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div>
             <ScrollAnimation>
               <div className="flex items-center gap-3 mb-4">
@@ -88,16 +89,51 @@ export default function WhyBrazil() {
                 <span className="text-gold-400 text-sm tracking-[0.3em] uppercase">{t('whyBrazil.sectionLabel')}</span>
                 <div className="w-8 h-[1px] bg-gold-400" />
               </div>
-              <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-white mb-6 leading-tight [text-wrap:balance]">
+              <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-white mb-4 sm:mb-6 leading-tight [text-wrap:balance]">
                 {t('whyBrazil.title1')}{" "}
                 <span className="text-gold-400">{t('whyBrazil.titleHighlight')}</span>
               </h2>
-              <p className="text-white/60 text-lg mb-12 leading-relaxed">
+              <p className="text-white/60 text-base sm:text-lg mb-6 sm:mb-12 leading-relaxed">
                 {t('whyBrazil.subtitle')}
               </p>
             </ScrollAnimation>
 
-            <div className="grid sm:grid-cols-2 gap-8">
+            {/* Mobile: compact accordion (icon + title always visible, desc expands on tap).
+                sm+: original always-expanded 2-col grid. */}
+            <div className="sm:hidden divide-y divide-white/10 border-t border-b border-white/10">
+              {reasons.map((reason, i) => {
+                const isOpen = openReason === i;
+                return (
+                  <div key={i}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenReason(isOpen ? null : i)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center gap-3 py-4 text-left"
+                    >
+                      <div className="text-gold-400 flex-shrink-0">
+                        {reason.icon}
+                      </div>
+                      <h3 className="text-white font-medium text-base flex-1">{reason.title}</h3>
+                      <svg
+                        className={`w-5 h-5 text-white/40 flex-shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    <div
+                      className="overflow-hidden transition-all duration-300 ease-in-out"
+                      style={{ maxHeight: isOpen ? '200px' : '0px' }}
+                    >
+                      <p className="text-white/50 text-sm leading-relaxed pb-4 pl-9">{reason.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden sm:grid grid-cols-2 gap-8">
               {reasons.map((reason, i) => (
                 <ScrollAnimation key={i} delay={i * 0.1}>
                   <motion.div className="group" whileHover={{ x: 5 }}>
@@ -174,14 +210,14 @@ export default function WhyBrazil() {
           </ScrollAnimation>
         </div>
 
-        <ScrollAnimation className="text-center mt-16">
-          <a href="https://wa.me/5548988117424" target="_blank" rel="noopener noreferrer" className="btn-gold inline-block">
+        <ScrollAnimation className="text-center mt-10 sm:mt-16">
+          <a href="https://t.me/kbievskikh" target="_blank" rel="noopener noreferrer" className="btn-gold inline-block">
             {t('whyBrazil.cta')}
           </a>
         </ScrollAnimation>
 
         {/* Secondary CTA: Official Santa Catarina Video */}
-        <ScrollAnimation className="text-center mt-8">
+        <ScrollAnimation className="text-center mt-6 sm:mt-8">
           <a
             href="https://www.youtube.com/watch?v=Du--e_phkBo"
             target="_blank"

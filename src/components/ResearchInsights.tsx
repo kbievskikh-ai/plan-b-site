@@ -107,7 +107,7 @@ export default function ResearchInsights() {
   const t = (section: typeof SECTIONS[0]) => section[language as keyof typeof section] || section.en;
 
   return (
-    <section id="research" className="py-20 bg-gradient-to-b from-navy-950 to-navy-900 relative overflow-hidden">
+    <section id="research" className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-navy-950 to-navy-900 relative overflow-hidden">
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-gold-400/20 to-transparent" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -191,7 +191,7 @@ export default function ResearchInsights() {
 
         {/* Section Cards - Click to navigate, each with a real cover thumbnail so the
             category doesn't feel like an empty folder. */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-4xl mx-auto">
+        <div className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 max-w-4xl mx-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {SECTIONS.map((section, index) => {
             const IconComponent = SECTION_ICONS[section.key];
             const cover = covers[section.key]?.[0];
@@ -202,10 +202,11 @@ export default function ResearchInsights() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.08 }}
+                className="shrink-0 w-[80%] sm:w-auto snap-start"
               >
                 <Link
                   href={`/research/${section.key}`}
-                  className="group flex items-center gap-4 rounded-xl bg-navy-900/80 border border-white/10 hover:border-gold-400/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-gold-400/5 p-4"
+                  className="group flex items-center gap-4 rounded-xl bg-navy-900/80 border border-white/10 hover:border-gold-400/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-gold-400/5 p-4 h-full"
                 >
                   <div className="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-navy-800">
                     {cover ? (

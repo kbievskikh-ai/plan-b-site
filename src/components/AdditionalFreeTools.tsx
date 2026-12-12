@@ -40,7 +40,7 @@ export default function AdditionalFreeTools() {
   const { t } = useLanguage();
 
   return (
-    <section id="free-tools" className="py-16 bg-navy-950 relative overflow-hidden">
+    <section id="free-tools" className="py-10 sm:py-12 lg:py-16 bg-navy-950 relative overflow-hidden">
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-gold-400/20 to-transparent" />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -67,7 +67,7 @@ export default function AdditionalFreeTools() {
         </motion.div>
 
         {/* Tool Cards */}
-        <div className="grid sm:grid-cols-2 gap-5 max-w-2xl mx-auto">
+        <div className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 gap-4 sm:gap-5 sm:grid-cols-2 max-w-2xl mx-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {freeTools.map((tool, index) => (
             <motion.a
               key={tool.id}
@@ -78,7 +78,7 @@ export default function AdditionalFreeTools() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className={`group relative rounded-xl transition-all duration-300 hover:-translate-y-1 p-[1px] bg-gradient-to-b ${tool.accentGlow} via-gold-400/15 to-transparent hover:shadow-lg cursor-pointer`}
+              className={`group relative rounded-xl transition-all duration-300 hover:-translate-y-1 p-[1px] bg-gradient-to-b ${tool.accentGlow} via-gold-400/15 to-transparent hover:shadow-lg cursor-pointer shrink-0 w-[82%] sm:w-auto snap-start`}
             >
               <div className="bg-navy-900/80 rounded-xl p-6 flex flex-col transition-all duration-300">
                 <div className={`w-14 h-14 border flex items-center justify-center mb-5 transition-colors duration-300 ${tool.accentIcon}`}>

@@ -84,7 +84,7 @@ export default function RealParquePromo() {
   return (
     <section
       ref={sectionRef}
-      className="py-16 sm:py-20"
+      className="py-10 sm:py-16 lg:py-20"
       aria-label="Real Parque"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

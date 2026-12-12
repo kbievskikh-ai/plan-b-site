@@ -7,7 +7,7 @@ export default function ConsultationCTA() {
   const { t } = useLanguage();
 
   return (
-    <section id="contact" className="py-20 bg-gradient-to-b from-navy-950 to-navy-900 relative overflow-hidden">
+    <section id="contact" className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-navy-950 to-navy-900 relative overflow-hidden">
       {/* Subtle top accent */}
       <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-gold-400/30 to-transparent" />
 

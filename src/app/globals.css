@@ -31,7 +31,7 @@
            rounded-lg inline-flex items-center justify-center h-12 active:scale-[0.97];
   }
   .section-padding {
-    @apply px-4 sm:px-6 lg:px-8 py-20 lg:py-32;
+    @apply px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-32;
   }
   .gold-gradient {
     @apply bg-gradient-to-r from-gold-400 to-gold-600;

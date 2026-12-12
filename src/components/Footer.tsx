@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useLanguage } from '@/lib/i18n';
 
 export default function Footer() {
@@ -38,16 +39,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 gold-gradient rounded-sm flex items-center justify-center">
-                <span className="text-white font-heading font-bold text-lg">B</span>
-              </div>
-              <div>
-                <span className="text-white font-heading text-xl tracking-wide">Plan B</span>
-                <span className="block text-gold-400 text-[10px] tracking-[0.2em] uppercase">
-                  Investment Advisory
-                </span>
-              </div>
+            <div className="mb-4">
+              <Image
+                src="/brand/planb-logo-horizontal-dark.svg"
+                alt="Plan B Brazil"
+                width={196}
+                height={60}
+                className="h-10 w-auto"
+              />
             </div>
             <p className="text-white/60 text-sm leading-relaxed mt-4">
               {t('footer.description')}

@@ -39,7 +39,7 @@ export default function TrustNetwork() {
   const { t } = useLanguage();
 
   return (
-    <section className="py-16 sm:py-20 bg-navy-50/40">
+    <section className="py-10 sm:py-14 lg:py-20 bg-navy-50/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -58,8 +58,9 @@ export default function TrustNetwork() {
           </p>
         </motion.div>
 
-        {/* People */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 sm:gap-6 mb-16">
+        {/* People — horizontal swipeable carousel on mobile (next card peeks
+            on the right edge), grid from sm breakpoint up. */}
+        <div className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 gap-6 sm:grid-cols-3 lg:grid-cols-5 mb-16 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {PEOPLE.map((p, i) => (
             <motion.div
               key={p.key}
@@ -67,7 +68,7 @@ export default function TrustNetwork() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: i * 0.06 }}
-              className="flex flex-col items-center text-center"
+              className="flex flex-col items-center text-center shrink-0 w-[38%] sm:w-auto snap-start"
             >
               <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden ring-2 ring-gold-400/30 mb-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,11 +97,11 @@ export default function TrustNetwork() {
             </span>
             <div className="w-8 h-[1px] bg-navy-900/15" />
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {LOGOS.map((logo) => (
               <div
                 key={logo.alt}
-                className="bg-white rounded-xl border border-navy-100 h-20 flex items-center justify-center px-4 py-3 hover:shadow-md transition-shadow duration-300"
+                className="bg-white rounded-xl border border-navy-100 h-20 flex items-center justify-center px-4 py-3 hover:shadow-md transition-shadow duration-300 shrink-0 w-[42%] sm:w-auto snap-start"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
