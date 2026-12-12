@@ -87,7 +87,7 @@ export default function RealParquePromo() {
       className="py-10 sm:py-16 lg:py-20"
       aria-label="Real Parque"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-2xl bg-[#14213D] text-[#F7F5F0]">
           {!reducedMotion && shouldLoadVideo && (
             <video

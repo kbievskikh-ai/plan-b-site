@@ -42,7 +42,7 @@ export default function TrustNetwork() {
 
   return (
     <section className="py-10 sm:py-14 lg:py-20 bg-navy-50/40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}

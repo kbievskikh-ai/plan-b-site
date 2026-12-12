@@ -57,7 +57,7 @@ export default function Testimonials() {
         </svg>
       </div>
 
-      <div className="max-w-7xl mx-auto relative z-10">
+      <div className="max-w-[1440px] mx-auto relative z-10">
         {/* Section Header */}
         <ScrollAnimation className="text-center mb-16">
           <div className="flex items-center justify-center gap-3 mb-4">

@@ -293,7 +293,7 @@ export default function PlatformClient() {
     <div className="min-h-screen bg-[#1B2951] text-white">
       {/* Nav */}
       <nav className="border-b border-white/10 px-4 py-3">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <button onClick={() => { setPage('regions'); setSelectedRegion(null); setSelectedFund(null); setSelectedProject(null); }} className="flex items-center gap-3 hover:opacity-80 transition">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <span className="text-2xl font-bold tracking-wider">Lig<span className="text-[#D4AF37]">Lex</span></span>
@@ -317,7 +317,7 @@ export default function PlatformClient() {
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-[1440px] mx-auto px-4 py-8">
         <AnimatePresence mode="wait">
 
           {/* ── EXPERTS ── */}

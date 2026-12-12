@@ -108,7 +108,7 @@ export default function FeaturedProperties({ initialProperties }: { initialPrope
 
   return (
     <section id="properties" className="section-padding bg-cream-50">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[1440px] mx-auto">
         {/* Section Header */}
         <div className="text-center mb-10">
           <div className="flex items-center justify-center gap-3 mb-4">

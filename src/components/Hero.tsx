@@ -61,7 +61,7 @@ export default function Hero({ mediaUrl, mediaType }: HeroProps) {
       </div>
 
       {/* Content */}
-      <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div className="relative z-30 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="max-w-3xl">
           {/* Eyebrow */}
           <div className="hero-anim-eyebrow flex items-center gap-3 mb-6">
