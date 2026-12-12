@@ -129,6 +129,20 @@ const translations: Record<Language, Translations> = {
         ilya: { name: 'Ilya Piskulin', role: 'Founder, Dvizhenie Real Estate Forum · CEO, BRICS Construction Week' },
       },
     },
+    partners: {
+      sectionLabel: 'Strategic Partners',
+      title: 'Partners',
+      subtitle: 'Companies we work with to serve clients better in Florianópolis and across Brazil.',
+      gralha: {
+        name: 'Gralha Imóveis',
+        description: 'Real estate agency in Florianópolis with 7,000+ listings in its portfolio.',
+      },
+      dashcity: {
+        name: 'DASHCiTY',
+        description: 'Technology company from Florianópolis and owner of the De Olho na Ilha news portal. Together we are launching a Russian-language platform about living and investing in Brazil.',
+      },
+      visitWebsite: 'Visit Website',
+    },
     trust: {
       sectionLabel: 'Trust & Credibility',
       title: 'Why Trust Plan B',
@@ -1000,6 +1014,20 @@ const translations: Record<Language, Translations> = {
         ilya: { name: 'Илья Пискулин', role: 'Основатель форума «Движение» · CEO Строительной недели БРИКС' },
       },
     },
+    partners: {
+      sectionLabel: 'Стратегические партнёры',
+      title: 'Партнёры',
+      subtitle: 'Компании, с которыми мы работаем, чтобы лучше служить клиентам во Флорианополисе и по всей Бразилии.',
+      gralha: {
+        name: 'Gralha Imóveis',
+        description: 'Агентство недвижимости во Флорианополисе — 7000+ объектов в портфеле.',
+      },
+      dashcity: {
+        name: 'DASHCiTY',
+        description: 'Технологическая компания из Флорианополиса, владелец новостного портала De Olho na Ilha. Вместе запускаем русскоязычную платформу о жизни и инвестициях в Бразилии.',
+      },
+      visitWebsite: 'Перейти на сайт',
+    },
     trust: {
       sectionLabel: 'Почему мы',
       title: 'Почему выбирают Plan B',
@@ -1739,6 +1767,20 @@ const translations: Record<Language, Translations> = {
         robson: { name: 'Robson Nascimento', role: 'Arquiteto, R. Nascimento Arquitetura e Urbanismo' },
         ilya: { name: 'Ilya Piskulin', role: 'Fundador do Fórum Dvizhenie · CEO da BRICS Construction Week' },
       },
+    },
+    partners: {
+      sectionLabel: 'Parceiros Estratégicos',
+      title: 'Parceiros',
+      subtitle: 'Empresas com as quais trabalhamos para atender melhor os clientes em Florianópolis e em todo o Brasil.',
+      gralha: {
+        name: 'Gralha Imóveis',
+        description: 'Imobiliária em Florianópolis com mais de 7.000 imóveis no portfólio.',
+      },
+      dashcity: {
+        name: 'DASHCiTY',
+        description: 'Empresa de tecnologia de Florianópolis, dona do portal de notícias De Olho na Ilha. Juntos, estamos lançando uma plataforma em russo sobre viver e investir no Brasil.',
+      },
+      visitWebsite: 'Visitar Site',
     },
     trust: {
       sectionLabel: 'Confiança',
