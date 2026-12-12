@@ -5,6 +5,7 @@
 import { Property } from '@/data/properties';
 import { fetchProperties } from '@/lib/api';
 import { isHiddenProjectSlug } from '@/lib/hidden-projects';
+import { parseMoney } from '@/lib/format-price';
 
 const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
 
@@ -64,12 +65,7 @@ function slugify(s: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function parseNum(v: string | number | null | undefined): number {
-  if (v === null || v === undefined || v === '') return 0;
-  if (typeof v === 'number') return v;
-  const m = String(v).replace(/[^0-9]/g, '');
-  return m ? Number(m) : 0;
-}
+const parseNum = parseMoney;
 
 function mapRaw(p: RawProperty, index: number): Property {
   const priceBrl = parseNum(p.price) || parseNum(p.list_price);

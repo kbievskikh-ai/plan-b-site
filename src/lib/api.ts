@@ -1,5 +1,6 @@
 import { Property, properties as fallbackProperties } from '@/data/properties';
 import { isHiddenProjectSlug } from '@/lib/hidden-projects';
+import { parseMoney } from '@/lib/format-price';
 
 const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
 
@@ -59,20 +60,9 @@ const gradients = [
   'from-[#4a2a3a] to-[#301520]',
 ];
 
-// Parse BRL price string to number (e.g. "1250000" → 1250000)
-function parsePriceBrl(price: string | number | null | undefined): number {
-  if (!price && price !== 0) return 0;
-  if (typeof price === 'number') return price;
-  return Number(String(price).replace(/[^0-9.]/g, '')) || 0;
-}
-
-// Parse USD display string to number (e.g. "From $250,000" → 250000)
-function parseUsdNum(priceUsd: string | null | undefined): number {
-  if (!priceUsd || priceUsd === 'None' || priceUsd === 'N/A' || priceUsd.trim() === '') return 0;
-  const cleaned = priceUsd.replace(/,/g, '').replace(/\./g, '');
-  const match = cleaned.match(/(\d+)/);
-  return match ? Number(match[1]) : 0;
-}
+// Price parsing: see parseMoney in format-price.ts
+const parsePriceBrl = parseMoney;
+const parseUsdNum = parseMoney;
 
 // Format BRL price
 function formatBrl(num: number): string {

@@ -8,7 +8,7 @@ import { fetchProperties } from '@/lib/api';
 import PropertyFilters, { FilterState } from './PropertyFilters';
 import { useLanguage } from '@/lib/i18n';
 import { cloudinaryResize } from '@/lib/cloudinary';
-import { displayUsdPrice, hasCount, PriceLang } from '@/lib/format-price';
+import { displayUsdPrice, hasCount, bedsLabelOverride, PriceLang } from '@/lib/format-price';
 
 type CategoryTab = 'all' | 'residential' | 'investment' | 'vacation';
 
@@ -227,8 +227,10 @@ export default function FeaturedProperties({ initialProperties }: { initialPrope
 
                 {/* Details */}
                 <div className="flex gap-4 text-navy-900/70 text-xs mb-3">
-                  {hasCount(property.beds) && <span>{property.beds} {t('properties.beds')}</span>}
-                  {hasCount(property.baths) && <span>{property.baths} {t('properties.baths')}</span>}
+                  {bedsLabelOverride(property.slug, language as PriceLang)
+                    ? <span>{bedsLabelOverride(property.slug, language as PriceLang)}</span>
+                    : hasCount(property.beds) && <span>{property.beds} {t('properties.beds')}</span>}
+                  {!bedsLabelOverride(property.slug, language as PriceLang) && hasCount(property.baths) && <span>{property.baths} {t('properties.baths')}</span>}
                   {property.area && <span>{property.area}</span>}
                 </div>
 
