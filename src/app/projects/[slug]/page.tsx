@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { getPropertyBySlug, getAllProperties } from '@/lib/properties-server';
+import { isHiddenProjectSlug } from '@/lib/hidden-projects';
 import ProjectPageWrapper from './ProjectPageWrapper';
 
 // Пересобирать страницу раз в час (данные о ценах/наличии меняются нечасто)
@@ -19,6 +21,13 @@ export async function generateStaticParams() {
 
 // ---- 2. Уникальные метатеги для каждого объекта ----
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (isHiddenProjectSlug(params.slug)) {
+    return {
+      title: 'Property — Plan B Brazil',
+      description: 'Investment property in Santa Catarina, Brazil.',
+      robots: { index: false, follow: false },
+    };
+  }
   const p = await getPropertyBySlug(params.slug);
 
   if (!p) {
@@ -66,6 +75,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // ---- 3. Серверный рендер: HTML с контентом + JSON-LD ----
 export default async function ProjectPage({ params }: Props) {
+  if (isHiddenProjectSlug(params.slug)) {
+    notFound();
+  }
   const p = await getPropertyBySlug(params.slug);
 
   const jsonLd = p

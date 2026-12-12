@@ -4,6 +4,7 @@
 
 import { Property } from '@/data/properties';
 import { fetchProperties } from '@/lib/api';
+import { isHiddenProjectSlug } from '@/lib/hidden-projects';
 
 const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
 
@@ -146,6 +147,7 @@ export async function getAllProperties(): Promise<Property[]> {
         const slug = (p.slug || '').toLowerCase();
         const title = (p.title || '').toLowerCase();
         if (blocklist.some((b) => slug.includes(b) || title.includes(b))) return false;
+        if (isHiddenProjectSlug(slug)) return false;
         return true;
       })
       .map((p, i) => mapRaw(p, i));

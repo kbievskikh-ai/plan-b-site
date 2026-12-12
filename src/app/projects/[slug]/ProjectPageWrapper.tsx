@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from 'react';
 import ProjectPageClient from './ProjectPageClient';
+import { isHiddenProjectSlug } from '@/lib/hidden-projects';
 
 const NAVY = '#1B2951';
 const GOLD = '#D4AF37';
@@ -123,6 +124,11 @@ export default function ProjectPageWrapper({ slug }: { slug: string }) {
   // Fetch property when language is selected
   useEffect(() => {
     if (!lang || !slug) return;
+    if (isHiddenProjectSlug(slug)) {
+      setProperty(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     // First check fallback projects
     if (FALLBACK_PROJECTS[slug]) {

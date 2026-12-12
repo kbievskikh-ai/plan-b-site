@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getAllProperties } from '@/lib/properties-server';
 import { getAllResearch } from '@/lib/research-server';
+import { isHiddenProjectSlug } from '@/lib/hidden-projects';
 
 const SITE = 'https://planbbrazil.com';
 
@@ -47,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const props = await getAllProperties();
     propertyPages = props
-      .filter((p) => p.slug)
+      .filter((p) => p.slug && !isHiddenProjectSlug(p.slug))
       .map((p) => ({
         url: `${SITE}/projects/${p.slug}`,
         lastModified: now,
