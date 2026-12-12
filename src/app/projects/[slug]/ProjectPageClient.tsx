@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Head from 'next/head';
 import { cloudinaryResize } from '@/lib/cloudinary';
-import { formatBeds, formatBaths, formatUnitBeds, hasCount, roundToThousands } from '@/lib/format-price';
+import { formatBeds, formatBaths, formatUnitBeds, hasCount, roundToThousands, brlToUsd } from '@/lib/format-price';
 
 type Lang = 'en' | 'ru' | 'pt' | 'es';
 
@@ -55,7 +55,7 @@ const T: Record<Lang, Record<string, string>> = {
     priceRange: 'Price range',
     areaRange: 'Area range',
     viewOnMap: 'View on Google Maps',
-    currencyDisclaimer: 'USD estimates at 5.3 BRL/USD. Actual rate may vary.',
+    currencyDisclaimer: 'USD amounts are estimates at an indicative exchange rate. Please confirm the current rate on the date of the transaction.',
   },
   ru: {
     backToSite: '← Вернуться на Plan B',
@@ -103,7 +103,7 @@ const T: Record<Lang, Record<string, string>> = {
     priceRange: 'Ценовой диапазон',
     areaRange: 'Диапазон площадей',
     viewOnMap: 'Смотреть на Google Maps',
-    currencyDisclaimer: 'Оценки в USD по курсу 5.3 BRL/USD. Фактический курс может отличаться.',
+    currencyDisclaimer: 'Суммы в USD — оценка по ориентировочному курсу, актуальный курс уточняйте на дату сделки.',
   },
   pt: {
     backToSite: '← Voltar para Plan B',
@@ -151,7 +151,7 @@ const T: Record<Lang, Record<string, string>> = {
     priceRange: 'Faixa de preço',
     areaRange: 'Faixa de área',
     viewOnMap: 'Ver no Google Maps',
-    currencyDisclaimer: 'Estimativas em USD a 5.3 BRL/USD. Taxa real pode variar.',
+    currencyDisclaimer: 'Valores em USD são estimativas por câmbio indicativo; confirme o câmbio atual na data da transação.',
   },
   es: {
     backToSite: '← Volver a Plan B',
@@ -199,7 +199,7 @@ const T: Record<Lang, Record<string, string>> = {
     priceRange: 'Rango de precios',
     areaRange: 'Rango de áreas',
     viewOnMap: 'Ver en Google Maps',
-    currencyDisclaimer: 'Estimaciones en USD a 5.3 BRL/USD. El tipo de cambio real puede variar.',
+    currencyDisclaimer: 'Los importes en USD son estimaciones a un tipo de cambio indicativo; confirme el tipo de cambio vigente en la fecha de la operación.',
   },
 };
 
@@ -214,8 +214,39 @@ function formatUsd(n: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 }
 
-function brlToUsd(brl: number): number {
-  return Math.round(brl / 5.3);
+
+
+// Заголовки юнитов: RU/PT — переводим «Studio», «NBR», Penthouse и т.д.; единицы площади по языку (RU «м²», остальные «m²»).
+function ruN(n: number, one: string, few: string, many: string): string {
+  const a = n % 100, b = n % 10;
+  if (a >= 11 && a <= 14) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+function localizeUnitLabel(label: Record<Lang, string>, lang: Lang): string {
+  let s = label[lang] ?? label.en;
+  if (lang === 'ru') {
+    s = s.replace(/(\d)BR\+Suite/g, (_, n) => `${n} ${ruN(+n, 'спальня', 'спальни', 'спален')} + сьют`)
+      .replace(/(\d)BR\+/g, (_, n) => `${n} ${ruN(+n, 'спальня', 'спальни', 'спален')}+`)
+      .replace(/(\d)BR/g, (_, n) => `${n} ${ruN(+n, 'спальня', 'спальни', 'спален')}`)
+      .replace(/Studio/g, 'Студия').replace(/Loft(?! )/g, 'Лофт').replace(/Loft /g, 'Лофт ')
+      .replace(/Penthouse|Cobertura/g, 'Пентхаус').replace(/Duplex/g, 'Дуплекс')
+      .replace(/Compact/g, 'Компакт').replace(/Premium/g, 'Премиум').replace(/Mezanino/g, 'Мезонин')
+      .replace(/Terraço/g, 'Терраса').replace(/Type /g, 'Тип ').replace(/Ground/g, 'Первый этаж')
+      .replace(/m²/g, 'м²');
+  } else if (lang === 'pt') {
+    s = s.replace(/(\d)BR\+Suite/g, (_, n) => `${n} ${+n === 1 ? 'Quarto' : 'Quartos'} + Suíte`)
+      .replace(/(\d)BR\+/g, (_, n) => `${n} ${+n === 1 ? 'Quarto' : 'Quartos'}+`)
+      .replace(/(\d)BR/g, (_, n) => `${n} ${+n === 1 ? 'Quarto' : 'Quartos'}`)
+      .replace(/Studio/g, 'Estúdio').replace(/Loft(?= Est)/g, 'Loft')
+      .replace(/Penthouse/g, 'Cobertura').replace(/Compact\b/g, 'Compacto').replace(/Type /g, 'Tipo ')
+      .replace(/Suite\b/g, 'Suíte').replace(/Floor /g, 'Andar ').replace(/Ground/g, 'Térreo')
+      .replace(/м²/g, 'm²');
+  } else {
+    s = s.replace(/м²/g, 'm²');
+  }
+  return s;
 }
 
 interface ImageData {
@@ -561,7 +592,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -577,7 +608,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -593,7 +624,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -609,7 +640,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -625,7 +656,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -641,7 +672,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -657,7 +688,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -673,7 +704,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -689,7 +720,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: u.priceMin,
       priceMax: u.priceMax,
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -705,7 +736,7 @@ function getUnitTypes(property: PropertyData, lang: Lang, slug: string): Unit[] 
       floorPlan: u.floorPlan,
       priceMin: Math.round(u.areaMin * priceM2),
       priceMax: Math.round(u.areaMax * priceM2),
-      label: u.label[lang],
+      label: localizeUnitLabel(u.label, lang),
       yieldPct: u.yieldPct,
       growthRate,
     }));
@@ -731,9 +762,9 @@ function InvestmentCalculator({ property, lang, t, GOLD, NAVY, slug }: {
   const [useMin, setUseMin] = useState(true);
 
   const purchasePrice = useMin ? unit.priceMin : unit.priceMax;
-  const purchaseUSD = Math.round(purchasePrice / 5.3);
+  const purchaseUSD = brlToUsd(purchasePrice);
   const monthlyRent = Math.round(purchasePrice * unit.yieldPct / 12);
-  const monthlyRentUSD = Math.round(monthlyRent / 5.3);
+  const monthlyRentUSD = brlToUsd(monthlyRent);
   const annualRent = monthlyRent * 12;
   const appreciation = Math.round(purchasePrice * Math.pow(1 + unit.growthRate / 100, holdYears) - purchasePrice);
   const totalRentalIncome = annualRent * holdYears;
@@ -741,7 +772,7 @@ function InvestmentCalculator({ property, lang, t, GOLD, NAVY, slug }: {
   const totalReturn = totalRentalIncome + appreciation;
   const roiTotal = Math.round((totalReturn / purchasePrice) * 100);
   const downPayment = Math.round(purchasePrice * 0.25);
-  const downPaymentUSD = Math.round(downPayment / 5.3);
+  const downPaymentUSD = brlToUsd(downPayment);
 
   const labels = lang === 'ru' ? {
     title: 'Калькулятор доходности',
@@ -761,7 +792,7 @@ function InvestmentCalculator({ property, lang, t, GOLD, NAVY, slug }: {
     futureValue: 'Будущая стоимость',
     totalIncome: 'Общий доход',
     totalROI: `Общий ROI за ${holdYears} ${holdYears === 1 ? 'год' : holdYears < 5 ? 'года' : 'лет'}`,
-    disclaimer: '* Прогнозы основаны на исторических данных. Прошлые результаты не гарантируют будущих. Курс: 1 USD = R$5.30',
+    disclaimer: '* Прогнозы основаны на исторических данных. Прошлые результаты не гарантируют будущих. Суммы в USD — по ориентировочному курсу, актуальный курс уточняйте на дату сделки.',
   } : lang === 'pt' ? {
     title: 'Calculadora de Investimento',
     selectUnit: 'Selecione o tipo de unidade',
@@ -780,7 +811,7 @@ function InvestmentCalculator({ property, lang, t, GOLD, NAVY, slug }: {
     futureValue: 'Valor Futuro',
     totalIncome: 'Rendimento Total',
     totalROI: `ROI Total em ${holdYears} ${holdYears === 1 ? 'ano' : 'anos'}`,
-    disclaimer: '* Projeções baseadas em dados históricos. Resultados passados não garantem resultados futuros. Câmbio: 1 USD = R$5.30',
+    disclaimer: '* Projeções baseadas em dados históricos. Resultados passados não garantem resultados futuros. Valores em USD por câmbio indicativo; confirme o câmbio atual na data da transação.',
   } : {
     title: 'Investment Calculator',
     selectUnit: 'Select unit type',
@@ -799,7 +830,7 @@ function InvestmentCalculator({ property, lang, t, GOLD, NAVY, slug }: {
     futureValue: 'Future Value',
     totalIncome: 'Total Income',
     totalROI: `Total ${holdYears}-Year ROI`,
-    disclaimer: '* Projections based on historical data. Past performance does not guarantee future results. Rate: 1 USD = R$5.30',
+    disclaimer: '* Projections based on historical data. Past performance does not guarantee future results. USD amounts use an indicative exchange rate; please confirm the current rate on the date of the transaction.',
   };
 
   const holdYearsLabels = [3, 5, 7, 10];
@@ -829,7 +860,7 @@ function InvestmentCalculator({ property, lang, t, GOLD, NAVY, slug }: {
                 }}
               >
                 <div>{u.label}</div>
-                <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{u.areaMin}–{u.areaMax} m²</div>
+                <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{u.areaMin}–{u.areaMax} {t.sqm}</div>
               </button>
             ))}
           </div>
@@ -985,8 +1016,15 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
   const t = T[lang];
 
   useEffect(() => {
+    // Приоритет: явный выбор переключателем в шапке (planb_lang) → язык браузера → en.
+    // planb_language (главная) не используем: оно записывается автоматически как 'en' при первом заходе.
     const saved = localStorage.getItem('planb_lang');
-    if (saved && T[saved as Lang]) setLang(saved as Lang);
+    if (saved && T[saved as Lang]) { setLang(saved as Lang); return; }
+    const nav = (navigator.languages?.length ? navigator.languages : [navigator.language]) || [];
+    for (const code of nav) {
+      const c = (code || '').slice(0, 2).toLowerCase();
+      if (c === 'ru' || c === 'pt' || c === 'en') { setLang(c as Lang); return; }
+    }
   }, []);
 
   const setLangAndSave = (l: Lang) => {
@@ -1350,7 +1388,7 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
 
                         {/* Specs row */}
                         <div style={{ display: 'flex', gap: 16, marginBottom: 12, fontSize: 12, color: '#888' }}>
-                          <span>📐 {u.areaMin === u.areaMax ? `${u.areaMin} m²` : `${u.areaMin}–${u.areaMax} m²`}</span>
+                          <span>📐 {u.areaMin === u.areaMax ? `${u.areaMin} ${t.sqm}` : `${u.areaMin}–${u.areaMax} ${t.sqm}`}</span>
                           {hasCount(u.bathrooms) && <span>🚿 {formatBaths(u.bathrooms, lang)}</span>}
                         </div>
 
@@ -1446,7 +1484,7 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
                   <div style={{ padding: '14px 16px' }}>
                     <div style={{ fontWeight: 700, color: NAVY, fontSize: 15, marginBottom: 6 }}>{u.label || u.type}</div>
                     <div style={{ display: 'flex', gap: 12, fontSize: 12, color: '#888', marginBottom: 8 }}>
-                      <span>📐 {u.areaMin === u.areaMax ? `${u.areaMin} m²` : `${u.areaMin}–${u.areaMax} m²`}</span>
+                      <span>📐 {u.areaMin === u.areaMax ? `${u.areaMin} ${t.sqm}` : `${u.areaMin}–${u.areaMax} ${t.sqm}`}</span>
                       <span>🛏 {formatUnitBeds(u.bedrooms, lang)}</span>
                       {hasCount(u.bathrooms) && <span>🚿 {formatBaths(u.bathrooms, lang)}</span>}
                     </div>
@@ -1501,10 +1539,10 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
           <div style={{ background: '#fff', borderRadius: 10, padding: '16px 20px', border: '1px solid #e5e5e5', fontSize: 11, color: '#888', lineHeight: 1.7, marginTop: 24 }}>
             <strong style={{ color: '#666' }}>{lang === 'ru' ? 'Правовая информация' : lang === 'pt' ? 'Informação Legal' : 'Legal Disclaimer'}</strong><br />
             {lang === 'ru'
-              ? 'Все расчёты доходности являются прогнозными и основаны на исторических данных рынка недвижимости Флорианополиса. Прошлые результаты не гарантируют будущих. Курс валют: 1 USD = R$5.30 (может измениться). Данная информация не является предложением ценных бумаг или инвестиционным советом. Рекомендуется консультация с финансовым консультантом перед принятием инвестиционных решений. CRECI-SC 59616. Plan B Brazil — лицензированное риэлторское агентство.'
+              ? 'Все расчёты доходности являются прогнозными и основаны на исторических данных рынка недвижимости Флорианополиса. Прошлые результаты не гарантируют будущих. Суммы в USD приведены по ориентировочному курсу, актуальный курс уточняйте на дату сделки. Данная информация не является предложением ценных бумаг или инвестиционным советом. Рекомендуется консультация с финансовым консультантом перед принятием инвестиционных решений. CRECI-SC 59616. Plan B Brazil — лицензированное риэлторское агентство.'
               : lang === 'pt'
-              ? 'Todas as projeções de rentabilidade são estimativas baseadas em dados históricos do mercado imobiliário de Florianópolis. Resultados passados não garantem resultados futuros. Câmbio: 1 USD = R$5.30 (sujeito a alteração). Esta informação não constitui oferta de valores mobiliários ou conselho de investimento. Recomenda-se consulta com um consultor financeiro antes de tomar decisões de investimento. CRECI-SC 59616. Plan B Brazil — imobiliária licenciada.'
-              : 'All yield projections are estimates based on historical data from the Florianópolis real estate market. Past performance does not guarantee future results. Exchange rate: 1 USD = R$5.30 (subject to change). This information does not constitute an offer of securities or investment advice. Consultation with a financial advisor is recommended before making investment decisions. CRECI-SC 59616. Plan B Brazil — licensed real estate agency.'}
+              ? 'Todas as projeções de rentabilidade são estimativas baseadas em dados históricos do mercado imobiliário de Florianópolis. Resultados passados não garantem resultados futuros. Valores em USD por câmbio indicativo; confirme o câmbio atual na data da transação. Esta informação não constitui oferta de valores mobiliários ou conselho de investimento. Recomenda-se consulta com um consultor financeiro antes de tomar decisões de investimento. CRECI-SC 59616. Plan B Brazil — imobiliária licenciada.'
+              : 'All yield projections are estimates based on historical data from the Florianópolis real estate market. Past performance does not guarantee future results. USD amounts use an indicative exchange rate; please confirm the current rate on the date of the transaction. This information does not constitute an offer of securities or investment advice. Consultation with a financial advisor is recommended before making investment decisions. CRECI-SC 59616. Plan B Brazil — licensed real estate agency.'}
           </div>
           </>
         )}

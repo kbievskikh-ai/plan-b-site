@@ -11,29 +11,9 @@ import { isHiddenProjectSlug } from '@/lib/hidden-projects';
 
 const NAVY = '#1B2951';
 const GOLD = '#D4AF37';
-const LANG_KEY = 'planb_lang';
-
-type Lang = 'en' | 'ru' | 'pt' | 'es';
-
-const LANGUAGES: { code: Lang; flag: string; name: string; native: string }[] = [
-  { code: 'en', flag: '🇬🇧', name: 'English', native: 'English' },
-  { code: 'ru', flag: '🇷🇺', name: 'Russian', native: 'Русский' },
-  { code: 'pt', flag: '🇧🇷', name: 'Portuguese', native: 'Português' },
-  { code: 'es', flag: '🇪🇸', name: 'Spanish', native: 'Español' },
-];
-
 export default function ProjectPageWrapper({ slug }: { slug: string }) {
-  const [lang, setLang] = useState<Lang | null>(null);
   const [property, setProperty] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  // Check saved language on mount
-  useEffect(() => {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (saved && ['en', 'ru', 'pt', 'es'].includes(saved)) {
-      setLang(saved as Lang);
-    }
-  }, []);
+  const [loading, setLoading] = useState(true);
 
   // Fallback property data for projects not yet in API
   const FALLBACK_PROJECTS: Record<string, Record<string, unknown>> = {
@@ -121,9 +101,9 @@ export default function ProjectPageWrapper({ slug }: { slug: string }) {
     },
   };
 
-  // Fetch property when language is selected
+  // Загружаем объект сразу — без экрана выбора языка (язык определяет ProjectPageClient)
   useEffect(() => {
-    if (!lang || !slug) return;
+    if (!slug) return;
     if (isHiddenProjectSlug(slug)) {
       setProperty(null);
       setLoading(false);
@@ -146,86 +126,9 @@ export default function ProjectPageWrapper({ slug }: { slug: string }) {
         setLoading(false);
       })
       .catch(() => { setProperty(null); setLoading(false); });
-  }, [lang, slug]);
+  }, [slug]);
 
-  const selectLang = (code: Lang) => {
-    localStorage.setItem(LANG_KEY, code);
-    setLang(code);
-  };
-
-  // Language selection screen
-  if (!lang) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: `linear-gradient(135deg, ${NAVY} 0%, #2a3f75 50%, ${NAVY} 100%)`,
-        padding: 24,
-      }}>
-        <div style={{ marginBottom: 48, textAlign: 'center' }}>
-          <div style={{ width: 56, height: 56, background: `linear-gradient(135deg, ${GOLD}, #c4a035)`, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-            <span style={{ color: '#fff', fontWeight: 800, fontSize: 28 }}>B</span>
-          </div>
-          <div style={{ color: '#fff', fontWeight: 700, fontSize: 20, letterSpacing: 2, marginBottom: 4 }}>
-            Plan B
-          </div>
-          <div style={{ color: '#8899bb', fontSize: 11, letterSpacing: 3 }}>
-            INTERNATIONAL REAL ESTATE
-          </div>
-        </div>
-
-        <div style={{ color: '#ccc', fontSize: 16, marginBottom: 32, textAlign: 'center' }}>
-          Choose your language
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, width: '100%', maxWidth: 320 }}>
-          {LANGUAGES.map(l => (
-            <button
-              key={l.code}
-              onClick={() => selectLang(l.code)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 16,
-                padding: '18px 28px',
-                borderRadius: 12,
-                border: '1px solid rgba(212,175,55,0.3)',
-                background: 'rgba(255,255,255,0.05)',
-                color: '#fff',
-                fontSize: 17,
-                fontWeight: 500,
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                backdropFilter: 'blur(4px)',
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.background = 'rgba(212,175,55,0.15)';
-                e.currentTarget.style.borderColor = GOLD;
-                e.currentTarget.style.transform = 'scale(1.02)';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-                e.currentTarget.style.borderColor = 'rgba(212,175,55,0.3)';
-                e.currentTarget.style.transform = 'scale(1)';
-              }}
-            >
-              <span style={{ fontSize: 28 }}>{l.flag}</span>
-              <span>{l.native}</span>
-            </button>
-          ))}
-        </div>
-
-        <div style={{ marginTop: 48, color: '#556', fontSize: 11 }}>
-          You can change language later
-        </div>
-      </div>
-    );
-  }
-
-  // Loading
+    // Loading
   if (loading) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f3ed' }}>
