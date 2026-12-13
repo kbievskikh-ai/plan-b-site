@@ -3,7 +3,9 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ForceRussian from '@/components/rental/ForceRussian';
 import RentalFeed from '@/components/rental/RentalFeed';
+import SalesBlock from '@/components/rental/SalesBlock';
 import { getRentals } from '@/lib/rentals';
+import { getSales } from '@/lib/sales';
 
 export const revalidate = 3600;
 
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ArendaPage() {
-  const rentals = await getRentals();
+  const [rentals, sales] = await Promise.all([getRentals(), getSales()]);
   return (
     <main className="min-h-screen bg-cream-100">
       <ForceRussian />
@@ -25,6 +27,7 @@ export default async function ArendaPage() {
         </h1>
         <p className="mt-3 text-gray-600 text-lg">Цена аренды в месяц, залог и условия указаны в каждом объявлении.</p>
         <div className="mt-8"><RentalFeed rentals={rentals} /></div>
+        <SalesBlock sales={sales} />
       </section>
       <Footer />
     </main>

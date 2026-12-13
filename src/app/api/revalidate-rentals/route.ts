@@ -9,6 +9,7 @@ export async function POST(req: NextRequest) {
   }
   const { code } = await req.json().catch(() => ({}));
   revalidateTag('rentals');
+  revalidateTag('sales');
   revalidatePath('/arenda');
   if (code) revalidatePath(`/arenda/${String(code).toUpperCase()}`);
   revalidatePath('/sitemap.xml');
