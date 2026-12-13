@@ -7,7 +7,7 @@ import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
 import RentalCard from '@/components/rental/RentalCard';
 import {
-  getRental, getRentals, similarRentals, computeTags, monthlyTotal, brl, tgLink, waLink,
+  getRental, getRentals, galleryPhoto, similarRentals, computeTags, monthlyTotal, brl, tgLink, waLink,
   TAG_LABELS, TYPE_LABEL, FURN_LABEL, CONTACTS,
 } from '@/lib/rentals';
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: { code: string } })
     description: `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}. Без комиссии. Итого в месяц ${complete ? '' : 'от '}${brl(value)}.`,
     alternates: { canonical: `https://planbbrazil.com/arenda/${r.code}` },
     robots: r.status === 'rented' ? { index: false, follow: true } : undefined,
-    openGraph: { images: r.photos?.[0]?.url ? [r.photos[0].url] : undefined },
+    openGraph: { images: r.photos?.[r.cover_index ?? 0]?.url ? [r.photos[r.cover_index ?? 0].url] : undefined },
   };
 }
 
@@ -44,9 +44,10 @@ export default async function RentalPage({ params }: { params: { code: string } 
   const contact = CONTACTS[r.contact] || CONTACTS.konstantin;
 
   // Порядок: обложка первой
-  const photos = (r.photos || []).map((p) => p.url);
+  const list = [...(r.photos || [])];
   const ci = r.cover_index ?? 0;
-  if (ci > 0 && photos[ci]) photos.unshift(...photos.splice(ci, 1));
+  if (ci > 0 && list[ci]) list.unshift(...list.splice(ci, 1));
+  const photos = list.map((p) => galleryPhoto(p)).filter((u): u is string => !!u);
 
   const rows: [string, string | null][] = [
     ['Тип', r.type ? TYPE_LABEL[r.type] : null],
@@ -85,7 +86,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
           <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 rounded-lg px-3 py-1.5">{r.code}</div>
         </div>
 
-        <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} /></div>
+        <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} ratio={list[0]?.w && list[0]?.h ? list[0].w / list[0].h : 4 / 3} /></div>
 
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">

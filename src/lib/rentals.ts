@@ -2,7 +2,7 @@
 
 const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
 
-export interface RentalPhoto { url: string; w?: number; h?: number }
+export interface RentalPhoto { url: string; w?: number; h?: number; improve?: boolean }
 
 export interface Rental {
   code: string;
@@ -122,4 +122,22 @@ export function similarRentals(all: Rental[], r: Rental, n = 3) {
     .sort((a, b) => b.score - a.score)
     .slice(0, n)
     .map((s) => s.x);
+}
+
+// ── Фото: все трансформации на лету через URL Cloudinary ──────────────────
+// Оригиналы лежат как есть. e_improve + e_auto_color — реалистичная автокоррекция;
+// для кадра, который она пересвечивает, в базе стоит improve:false (тогда коррекции нет).
+function cld(p: RentalPhoto | undefined, size: string): string | null {
+  if (!p?.url) return null;
+  const m = p.url.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/);
+  if (!m) return p.url;
+  const fix = p.improve === false ? '' : 'e_improve/e_auto_color/';
+  return `${m[1]}${size}/${fix}q_auto:good,f_auto/${m[2]}`;
+}
+/** Обложка ленты: 4:3, обрезка по содержимому. */
+export function cardPhoto(p?: RentalPhoto) { return cld(p, 'c_fill,g_auto,ar_4:3,w_800'); }
+/** Галерея: фото целиком, без обрезки и без увеличения. */
+export function galleryPhoto(p?: RentalPhoto) { return cld(p, 'c_limit,w_1400,h_1400'); }
+export function coverPhoto(r: Rental): RentalPhoto | undefined {
+  return r.photos?.[r.cover_index ?? 0] || r.photos?.[0];
 }
