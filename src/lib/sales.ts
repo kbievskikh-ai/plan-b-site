@@ -30,7 +30,7 @@ export async function getSales(): Promise<Sale[]> {
 }
 
 export function saleWaLink(s?: Sale) {
-  const c = CONTACTS[s?.contact || 'konstantin'] || CONTACTS.konstantin;
+  const c = CONTACTS.konstantin; // на продаже контакт всегда Константин
   const text = s ? `Здравствуйте! Интересует объект ${s.code}` : 'Здравствуйте! Хочу подобрать недвижимость для жизни';
   return `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(text)}`;
 }
