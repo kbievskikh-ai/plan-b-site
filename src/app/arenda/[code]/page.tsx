@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: { code: string } })
     title,
     description: `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}. Без комиссии. Аренда ${brl(Number(r.rent))} в месяц.`,
     alternates: { canonical: `https://planbbrazil.com/arenda/${r.code}` },
-    robots: r.status === 'rented' ? { index: false, follow: false, nocache: true } : undefined,
+    robots: r.status === 'rented' ? { index: false, follow: true } : undefined,
     openGraph: { images: r.photos?.[r.cover_index ?? 0]?.url ? [r.photos[r.cover_index ?? 0].url] : undefined },
   };
 }
