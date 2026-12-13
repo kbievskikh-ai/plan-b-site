@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react';
 
-export default function Gallery({ photos, video, alt, ratio = 4 / 3 }: { photos: string[]; video?: string | null; alt: string; ratio?: number }) {
-  const frame = { aspectRatio: String(Math.min(4 / 3, Math.max(3 / 4, ratio))) };
+export default function Gallery({ photos, video, alt }: { photos: string[]; video?: string | null; alt: string }) {
+  const frame = { aspectRatio: '4 / 3' }; // единая рамка 4:3 для всех кадров
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const slides = photos.length + (video ? 1 : 0);
@@ -15,15 +15,15 @@ export default function Gallery({ photos, video, alt, ratio = 4 / 3 }: { photos:
   return (
     <div className="relative">
       <div ref={ref} onScroll={(e) => { const el = e.currentTarget; setI(Math.round(el.scrollLeft / el.clientWidth)); }}
-        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-lg bg-cream-200" style={{ scrollbarWidth: 'none' }}>
+        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-lg" style={{ backgroundColor: '#F9F6EF', scrollbarWidth: 'none' }}>
         {photos.map((u, k) => (
-          <div key={u} style={frame} className="snap-center shrink-0 w-full max-h-[78vh] flex items-center justify-center bg-cream-200">
+          <div key={u} style={frame} className="snap-center shrink-0 w-full" >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={u} alt={`${alt}, фото ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" className="max-w-full max-h-full object-contain" />
+            <img src={u} alt={`${alt}, фото ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" width={1400} height={1050} className="w-full h-full object-cover" />
           </div>
         ))}
         {video && (
-          <div style={frame} className="snap-center shrink-0 w-full max-h-[78vh] bg-black">
+          <div style={frame} className="snap-center shrink-0 w-full bg-black">
             <video src={video} controls playsInline preload="none" className="w-full h-full object-contain" />
           </div>
         )}

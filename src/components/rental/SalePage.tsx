@@ -35,7 +35,7 @@ export default function SalePage({ s }: { s: Sale }) {
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-navy-900">{s.type ? TYPE_LABEL[s.type] : 'Объект'} · {s.district}</h1>
           <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 border border-gold-500/40 rounded-lg px-3 py-1.5">{s.code}</div>
         </div>
-        <div className="mt-5"><Gallery photos={photos} video={s.video_url} alt={`${s.code}, ${s.district}`} ratio={list[0]?.w && list[0]?.h ? list[0].w / list[0].h : 4 / 3} /></div>
+        <div className="mt-5"><Gallery photos={photos} video={s.video_url} alt={`${s.code}, ${s.district}`} /></div>
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
             <div className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">

@@ -104,7 +104,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
           <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 border border-gold-500/40 rounded-lg px-3 py-1.5">{r.code}</div>
         </div>
 
-        <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} ratio={list[0]?.w && list[0]?.h ? list[0].w / list[0].h : 4 / 3} /></div>
+        <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} /></div>
 
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
