@@ -1,15 +1,16 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Rental, TagKey, TAG_LABELS, computeTags, sortRentals } from '@/lib/rentals';
+import { Rental, TagKey, TAG_LABELS, DepositFilter, computeTags, matchesDeposit, sortRentals } from '@/lib/rentals';
 import RentalCard from './RentalCard';
 
-const FILTER_TAGS: TagKey[] = ['plan_b_choice', 'new', 'no_deposit', 'below_market', 'pets', 'furnished', 'sea'];
+const FILTER_TAGS: TagKey[] = ['plan_b_choice', 'new', 'below_market', 'pets', 'furnished', 'sea'];
 
 export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
   const [district, setDistrict] = useState('');
   const [beds, setBeds] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
+  const [deposit, setDeposit] = useState<DepositFilter>('');
   const [tags, setTags] = useState<TagKey[]>([]);
 
   const districts = useMemo(() => Array.from(new Set(rentals.map((r) => r.district))).sort(), [rentals]);
@@ -21,17 +22,18 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
       if (district && r.district !== district) return false;
       if (beds && String(r.bedrooms) !== beds) return false;
       if (max && Number(r.rent) > max) return false;
+      if (!matchesDeposit(r, deposit)) return false;
       if (tags.length) { const own = computeTags(r); if (!tags.every((t) => own.includes(t))) return false; }
       return true;
     });
-  }, [rentals, district, beds, maxPrice, tags]);
+  }, [rentals, district, beds, maxPrice, deposit, tags]);
 
   const toggle = (t: TagKey) => setTags((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]));
   const sel = 'w-full rounded-xl border border-gold-500/30 bg-cream-50 text-navy-900 placeholder:text-gray-500 px-3 py-3 text-base focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500';
 
   return (
     <div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <select className={sel} value={district} onChange={(e) => setDistrict(e.target.value)} aria-label="Район">
           <option value="">Все районы</option>
           {districts.map((d) => <option key={d}>{d}</option>)}
@@ -39,6 +41,12 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
         <select className={sel} value={beds} onChange={(e) => setBeds(e.target.value)} aria-label="Спальни">
           <option value="">Любое число спален</option>
           {bedOptions.map((b) => <option key={b} value={b}>{b} спальн.</option>)}
+        </select>
+        <select className={sel} value={deposit} onChange={(e) => setDeposit(e.target.value as DepositFilter)} aria-label="Залог">
+          <option value="">Залог: любой</option>
+          <option value="le2">Залог: до 2</option>
+          <option value="le1">Залог: до 1</option>
+          <option value="zero">Без залога</option>
         </select>
         <input className={sel} inputMode="numeric" placeholder="Аренда в месяц до, R$" value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value.replace(/\D/g, ''))} aria-label="Цена до" />

@@ -26,6 +26,7 @@ export default async function ArendaPage() {
           Долгосрочная аренда во Флорианополисе — <span className="text-gold-600">БЕЗ КОМИССИИ</span>
         </h1>
         <p className="mt-3 text-gray-600 text-lg">Цена аренды в месяц, залог и условия указаны в каждом объявлении.</p>
+        <p className="mt-2 text-sm text-gray-500">На рынке Флорианополиса обычно требуют залог 3 месяца. У нас — меньше, а часто и вовсе без залога.</p>
         <div className="mt-8"><RentalFeed rentals={rentals} /></div>
         <SalesBlock sales={sales} />
       </section>

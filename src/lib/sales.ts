@@ -1,7 +1,7 @@
 // «Горячие предложения по покупке» (объекты «для жизни»). Отдельная база, не связана с инвест-каталогом.
 import { RentalPhoto, CONTACTS } from './rentals';
 
-const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
+const API_URL = process.env.RENTALS_API_URL || 'https://plan-b-admin-api-production.up.railway.app';
 
 export interface Sale {
   code: string;

@@ -6,10 +6,11 @@ import ForceRussian from '@/components/rental/ForceRussian';
 import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
 import RentalCard from '@/components/rental/RentalCard';
+import DepositBadge from '@/components/rental/DepositBadge';
 import SalePage from '@/components/rental/SalePage';
 import { getSale } from '@/lib/sales';
 import {
-  getRental, getRentals, getRentalAlias, galleryPhoto, similarRentals, computeTags, brl, tgLink, waLink,
+  getRental, getRentals, getRentalAlias, galleryPhoto, similarRentals, computeTags, depositBadge, depositRowValue, brl, tgLink, waLink,
   TAG_LABELS, TYPE_LABEL, FURN_LABEL, CONTACTS,
 } from '@/lib/rentals';
 
@@ -77,7 +78,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
     ['Аренда', brl(Number(r.rent)) + ' / мес'],
     ['Кондоминиум', r.condo != null ? brl(Number(r.condo)) + ' / мес' : null],
     ['IPTU', r.iptu != null ? brl(Number(r.iptu)) + ' / мес' : null],
-    ['Залог', r.deposit_text],
+    ['Залог', depositRowValue(r)],
     ['Мин. срок', r.min_term || null],
     ['Свободна с', r.available_from || null],
     ['Животные', r.pets ? (r.pets === 'yes' ? 'Можно' : 'Нельзя') : null],
@@ -112,6 +113,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
               <div className="text-gray-600">Аренда в месяц</div>
               <div className="text-4xl md:text-5xl font-bold text-navy-900">{brl(Number(r.rent))}</div>
               <div className="mt-1 text-gold-700 font-semibold">Без комиссии</div>
+              {depositBadge(r) && <div className="mt-3"><DepositBadge r={r} large /></div>}
             </div>
             {tags.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">

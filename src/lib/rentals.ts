@@ -1,6 +1,6 @@
 // Витрина долгосрочной аренды (только RU). Данные — из plan-b-admin-api (/api/rentals).
 
-const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
+const API_URL = process.env.RENTALS_API_URL || 'https://plan-b-admin-api-production.up.railway.app';
 
 export interface RentalPhoto { url: string; w?: number; h?: number; improve?: boolean; fy?: number }
 
@@ -16,6 +16,7 @@ export interface Rental {
   condo?: string | number | null;
   iptu?: string | number | null;
   deposit_text: string;
+  deposit_months?: number | null; // 0 = без залога, null/undefined = не указано
   min_term?: string | null;
   available_from?: string | null;
   pets?: 'yes' | 'no' | null;
@@ -61,17 +62,16 @@ export function isNew(r: Rental, now = Date.now()) {
   return now - new Date(r.created_at).getTime() < NEW_DAYS * 86400000;
 }
 
-export type TagKey = 'plan_b_choice' | 'new' | 'no_deposit' | 'below_market' | 'pets' | 'furnished' | 'sea';
+export type TagKey = 'plan_b_choice' | 'new' | 'below_market' | 'pets' | 'furnished' | 'sea';
 export const TAG_LABELS: Record<TagKey, string> = {
   plan_b_choice: 'Выбор Plan B',
   new: 'Новое',
-  no_deposit: 'Без залога',
   below_market: 'Ниже рынка',
   pets: 'Можно с животными',
   furnished: 'С мебелью',
   sea: 'У моря (до 500 м)',
 };
-const ORDER: TagKey[] = ['plan_b_choice', 'new', 'no_deposit', 'below_market', 'pets', 'furnished', 'sea'];
+const ORDER: TagKey[] = ['plan_b_choice', 'new', 'below_market', 'pets', 'furnished', 'sea'];
 
 export function computeTags(r: Rental): TagKey[] {
   const s = new Set<TagKey>();
@@ -83,12 +83,42 @@ export function computeTags(r: Rental): TagKey[] {
   return ORDER.filter((t) => s.has(t));
 }
 
+// ── Залог ─────────────────────────────────────────────────────────────────
+export type DepositBadgeInfo = { kind: 'zero' | 'low'; label: string };
+/** Метка залога: 0 → «нет залога» (главная), 1 и 2 → «Всего N залога», 3+ и не указано → без метки. */
+export function depositBadge(r: Rental): DepositBadgeInfo | null {
+  const m = r.deposit_months;
+  if (m === 0) return { kind: 'zero', label: 'Супер предложение — нет залога!' };
+  if (m === 1) return { kind: 'low', label: 'Всего 1 залог' };
+  if (m === 2) return { kind: 'low', label: 'Всего 2 залога' };
+  return null;
+}
+/** Строка «Залог» в параметрах. 3+ — нейтрально, без выделения. */
+export function depositRowValue(r: Rental): string {
+  const m = r.deposit_months;
+  if (m != null && m >= 3) return `Стандартный (${m} ${m >= 5 ? 'месяцев' : 'месяца'})`;
+  return r.deposit_text;
+}
+export type DepositFilter = '' | 'le2' | 'le1' | 'zero';
+export function matchesDeposit(r: Rental, f: DepositFilter) {
+  if (!f) return true;
+  const m = r.deposit_months;
+  if (m == null) return false; // «не указано» под фильтр не попадает
+  return f === 'zero' ? m === 0 : f === 'le1' ? m <= 1 : m <= 2;
+}
+
+/** Порядок ленты: сданные в конец → «Выбор Plan B» → новые (до 7 дней) → остальные.
+ *  Внутри одной группы: меньше залог выше (0, 1, 2…; не указан — ниже), затем свежесть. */
 export function sortRentals(list: Rental[]) {
+  const dep = (r: Rental) => (r.deposit_months == null ? 99 : r.deposit_months);
   return [...list].sort((a, b) => {
     const ra = a.status === 'rented' ? 1 : 0, rb = b.status === 'rented' ? 1 : 0; // сданные — в конец ленты
     if (ra !== rb) return ra - rb;
     const ca = a.tags?.includes('plan_b_choice') ? 1 : 0, cb = b.tags?.includes('plan_b_choice') ? 1 : 0;
     if (ca !== cb) return cb - ca;
+    const na = isNew(a) ? 1 : 0, nb = isNew(b) ? 1 : 0;
+    if (na !== nb) return nb - na;
+    if (dep(a) !== dep(b)) return dep(a) - dep(b);
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 }

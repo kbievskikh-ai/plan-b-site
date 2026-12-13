@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Rental, TAG_LABELS, computeTags, coverPhoto, cardPhoto, brl, TYPE_LABEL } from '@/lib/rentals';
+import DepositBadge from './DepositBadge';
+import { Rental, TAG_LABELS, computeTags, depositBadge, coverPhoto, cardPhoto, brl, TYPE_LABEL } from '@/lib/rentals';
 
 export default function RentalCard({ r }: { r: Rental }) {
   const cover = cardPhoto(coverPhoto(r));
@@ -30,6 +31,7 @@ export default function RentalCard({ r }: { r: Rental }) {
         <div className="text-2xl font-bold leading-tight text-navy-900 font-heading">
           {brl(Number(r.rent))}<span className="text-base font-normal text-gray-600 font-body"> / мес</span>
         </div>
+        {depositBadge(r) && <div className="mt-2"><DepositBadge r={r} /></div>}
         {meta && <div className="mt-1 text-gray-700">{meta}</div>}
         {tags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
