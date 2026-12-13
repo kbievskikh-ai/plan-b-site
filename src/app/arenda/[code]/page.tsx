@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ForceRussian from '@/components/rental/ForceRussian';
@@ -7,7 +7,7 @@ import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
 import RentalCard from '@/components/rental/RentalCard';
 import {
-  getRental, getRentals, galleryPhoto, similarRentals, computeTags, brl, tgLink, waLink,
+  getRental, getRentals, getRentalAlias, galleryPhoto, similarRentals, computeTags, brl, tgLink, waLink,
   TAG_LABELS, TYPE_LABEL, FURN_LABEL, CONTACTS,
 } from '@/lib/rentals';
 
@@ -34,7 +34,11 @@ export async function generateMetadata({ params }: { params: { code: string } })
 export default async function RentalPage({ params }: { params: { code: string } }) {
   const code = params.code.toUpperCase();
   const r = await getRental(code);
-  if (!r) notFound();
+  if (!r) {
+    const next = await getRentalAlias(code); // старая ссылка (до сквозной нумерации) -> 308 на новый код
+    if (next) permanentRedirect(`/arenda/${next}`);
+    notFound();
+  }
   const all = await getRentals();
   const similar = similarRentals(all, r, 3);
   const tags = computeTags(r);

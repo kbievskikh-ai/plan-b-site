@@ -113,6 +113,15 @@ export async function getRental(code: string): Promise<Rental | null> {
   } catch { return null; }
 }
 
+/** Старый код (до сквозной нумерации) -> новый. null, если алиаса нет. */
+export async function getRentalAlias(code: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/rentals/alias/${encodeURIComponent(code)}`, { next: { revalidate: 300, tags: ['rentals'] } });
+    if (!res.ok) return null;
+    return ((await res.json()).new_code as string) || null;
+  } catch { return null; }
+}
+
 export function similarRentals(all: Rental[], r: Rental, n = 3) {
   const price = num(r.rent) || 0;
   return all
