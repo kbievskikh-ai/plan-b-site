@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Rental, TagKey, TAG_LABELS, computeTags, monthlyTotal, sortRentals } from '@/lib/rentals';
+import { Rental, TagKey, TAG_LABELS, computeTags, sortRentals } from '@/lib/rentals';
 import RentalCard from './RentalCard';
 
 const FILTER_TAGS: TagKey[] = ['plan_b_choice', 'new', 'no_deposit', 'below_market', 'pets', 'furnished', 'sea'];
@@ -20,7 +20,7 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
     return sortRentals(rentals).filter((r) => {
       if (district && r.district !== district) return false;
       if (beds && String(r.bedrooms) !== beds) return false;
-      if (max && monthlyTotal(r).value > max) return false;
+      if (max && Number(r.rent) > max) return false;
       if (tags.length) { const own = computeTags(r); if (!tags.every((t) => own.includes(t))) return false; }
       return true;
     });
@@ -40,7 +40,7 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
           <option value="">Любое число спален</option>
           {bedOptions.map((b) => <option key={b} value={b}>{b} спальн.</option>)}
         </select>
-        <input className={sel} inputMode="numeric" placeholder="Итого в месяц до, R$" value={maxPrice}
+        <input className={sel} inputMode="numeric" placeholder="Аренда в месяц до, R$" value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value.replace(/\D/g, ''))} aria-label="Цена до" />
       </div>
       <div className="mt-3 flex flex-wrap gap-2">

@@ -7,7 +7,7 @@ import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
 import RentalCard from '@/components/rental/RentalCard';
 import {
-  getRental, getRentals, galleryPhoto, similarRentals, computeTags, monthlyTotal, brl, tgLink, waLink,
+  getRental, getRentals, galleryPhoto, similarRentals, computeTags, brl, tgLink, waLink,
   TAG_LABELS, TYPE_LABEL, FURN_LABEL, CONTACTS,
 } from '@/lib/rentals';
 
@@ -21,11 +21,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const r = await getRental(params.code);
   if (!r) return { title: 'Объект не найден | Plan B Brazil', robots: { index: false } };
-  const { value, complete } = monthlyTotal(r);
-  const title = `${r.code} — аренда, ${r.district}, ${complete ? '' : 'от '}${brl(value)} в месяц | Plan B Brazil`;
+  const title = `${r.code} — аренда, ${r.district}, ${brl(Number(r.rent))} в месяц | Plan B Brazil`;
   return {
     title,
-    description: `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}. Без комиссии. Итого в месяц ${complete ? '' : 'от '}${brl(value)}.`,
+    description: `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}. Без комиссии. Аренда ${brl(Number(r.rent))} в месяц.`,
     alternates: { canonical: `https://planbbrazil.com/arenda/${r.code}` },
     robots: r.status === 'rented' ? { index: false, follow: true } : undefined,
     openGraph: { images: r.photos?.[r.cover_index ?? 0]?.url ? [r.photos[r.cover_index ?? 0].url] : undefined },
@@ -38,7 +37,6 @@ export default async function RentalPage({ params }: { params: { code: string } 
   if (!r) notFound();
   const all = await getRentals();
   const similar = similarRentals(all, r, 3);
-  const { value, complete } = monthlyTotal(r);
   const tags = computeTags(r);
   const rented = r.status === 'rented';
   const contact = CONTACTS[r.contact] || CONTACTS.konstantin;
@@ -91,9 +89,8 @@ export default async function RentalPage({ params }: { params: { code: string } 
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
             <div className="rounded-2xl bg-white p-5 shadow-sm">
-              <div className="text-gray-500">Итого в месяц</div>
-              <div className="text-4xl md:text-5xl font-bold text-navy-900">{complete ? '' : 'от '}{brl(value)}</div>
-              {!complete && <div className="mt-1 text-sm text-gray-500">Кондоминиум и IPTU уточняйте у менеджера</div>}
+              <div className="text-gray-500">Аренда в месяц</div>
+              <div className="text-4xl md:text-5xl font-bold text-navy-900">{brl(Number(r.rent))}</div>
               <div className="mt-1 text-gold-700 font-semibold">Без комиссии</div>
             </div>
             {tags.length > 0 && (

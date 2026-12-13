@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { Rental, TAG_LABELS, computeTags, coverPhoto, cardPhoto, monthlyTotal, brl, TYPE_LABEL } from '@/lib/rentals';
+import { Rental, TAG_LABELS, computeTags, coverPhoto, cardPhoto, brl, TYPE_LABEL } from '@/lib/rentals';
 
 export default function RentalCard({ r }: { r: Rental }) {
   const cover = cardPhoto(coverPhoto(r));
-  const { value, complete } = monthlyTotal(r);
   const tags = computeTags(r);
   const meta = [
     r.bedrooms != null ? `${r.bedrooms} спальн.` : null,
@@ -28,7 +27,7 @@ export default function RentalCard({ r }: { r: Rental }) {
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <div className="text-sm text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,.5)]">{r.district}</div>
           <div className="text-2xl font-bold leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,.55)]">
-            {complete ? '' : 'от '}{brl(value)}<span className="text-base font-normal text-white/85"> / мес</span>
+            {brl(Number(r.rent))}<span className="text-base font-normal text-white/85"> / мес</span>
           </div>
           {tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">

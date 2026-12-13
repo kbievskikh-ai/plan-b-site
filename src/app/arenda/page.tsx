@@ -9,7 +9,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Долгосрочная аренда во Флорианополисе без комиссии | Plan B Brazil',
-  description: 'Квартиры и дома в долгосрочную аренду во Флорианополисе без комиссии. Итоговая сумма в месяц, залог и условия указаны в каждом объявлении.',
+  description: 'Квартиры и дома в долгосрочную аренду во Флорианополисе без комиссии. Цена аренды в месяц, залог и условия указаны в каждом объявлении.',
   alternates: { canonical: 'https://planbbrazil.com/arenda' },
 };
 
@@ -23,7 +23,7 @@ export default async function ArendaPage() {
         <h1 className="font-heading text-3xl md:text-5xl font-bold text-navy-900 leading-tight">
           Долгосрочная аренда во Флорианополисе — <span className="text-gold-600">БЕЗ КОМИССИИ</span>
         </h1>
-        <p className="mt-3 text-gray-600 text-lg">Показываем итоговую сумму в месяц: аренда, кондоминиум и IPTU.</p>
+        <p className="mt-3 text-gray-600 text-lg">Цена аренды в месяц, залог и условия указаны в каждом объявлении.</p>
         <div className="mt-8"><RentalFeed rentals={rentals} /></div>
       </section>
       <Footer />
