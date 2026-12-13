@@ -35,7 +35,7 @@ export interface Rental {
 
 export const CONTACTS: Record<string, { name: string; telegram: string; whatsapp: string }> = {
   konstantin: { name: 'Константин', telegram: 'https://t.me/KBIEVSKIKH', whatsapp: '5548988117424' },
-  julia: { name: 'Юля', telegram: 'https://t.me/+5548988634141', whatsapp: '5548988634141' },
+  julia: { name: 'Юлия', telegram: 'https://t.me/Julia', whatsapp: '5548988634141' },
 };
 
 export function waLink(r: Rental) {

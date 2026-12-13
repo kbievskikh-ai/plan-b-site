@@ -10,6 +10,9 @@ export interface Sale {
   bedrooms?: number | null;
   bathrooms?: number | null;
   area_m2?: string | number | null;
+  lot_m2?: string | number | null;
+  parking?: string | null;
+  status?: string;
   price: string | number;
   condo?: string | number | null;
   description?: string | null;
@@ -17,6 +20,7 @@ export interface Sale {
   tags: string[];
   photos: RentalPhoto[];
   cover_index?: number | null;
+  video_url?: string | null;
 }
 
 export const SALE_TAG_LABELS: Record<string, string> = { urgent: 'Срочно', below_market: 'Ниже рынка' };
@@ -27,6 +31,14 @@ export async function getSales(): Promise<Sale[]> {
     if (!res.ok) return [];
     return (await res.json()).data as Sale[];
   } catch { return []; }
+}
+
+export async function getSale(code: string): Promise<Sale | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/sales/${encodeURIComponent(code)}`, { next: { revalidate: 3600, tags: ['sales'] } });
+    if (!res.ok) return null;
+    return (await res.json()).data as Sale;
+  } catch { return null; }
 }
 
 export function saleWaLink(s?: Sale) {

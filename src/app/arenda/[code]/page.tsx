@@ -6,6 +6,8 @@ import ForceRussian from '@/components/rental/ForceRussian';
 import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
 import RentalCard from '@/components/rental/RentalCard';
+import SalePage from '@/components/rental/SalePage';
+import { getSale } from '@/lib/sales';
 import {
   getRental, getRentals, getRentalAlias, galleryPhoto, similarRentals, computeTags, brl, tgLink, waLink,
   TAG_LABELS, TYPE_LABEL, FURN_LABEL, CONTACTS,
@@ -20,6 +22,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const r = await getRental(params.code);
+  if (!r) {
+    const s = await getSale(params.code);
+    if (s) {
+      return {
+        title: `${s.code} — продажа, ${s.district}, ${brl(Number(s.price))} | Plan B Brazil`,
+        description: `${s.type ? TYPE_LABEL[s.type] + ', ' : ''}${s.district}. ${s.description?.slice(0, 140) || ''}`,
+        alternates: { canonical: `https://planbbrazil.com/arenda/${s.code}` },
+        robots: s.status === 'sold' ? { index: false, follow: true } : undefined,
+        openGraph: { images: s.photos?.[s.cover_index ?? 0]?.url ? [s.photos[s.cover_index ?? 0].url] : undefined },
+      };
+    }
+  }
   if (!r) return { title: 'Объект не найден | Plan B Brazil', robots: { index: false } };
   const title = `${r.code} — аренда, ${r.district}, ${brl(Number(r.rent))} в месяц | Plan B Brazil`;
   return {
@@ -35,6 +49,8 @@ export default async function RentalPage({ params }: { params: { code: string } 
   const code = params.code.toUpperCase();
   const r = await getRental(code);
   if (!r) {
+    const sale = await getSale(code);
+    if (sale) return <SalePage s={sale} />;
     const next = await getRentalAlias(code); // старая ссылка (до сквозной нумерации) -> 308 на новый код
     if (next) permanentRedirect(`/arenda/${next}`);
     notFound();

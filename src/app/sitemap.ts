@@ -3,6 +3,7 @@ import { getAllProperties } from '@/lib/properties-server';
 import { getAllResearch } from '@/lib/research-server';
 import { isHiddenProjectSlug } from '@/lib/hidden-projects';
 import { getRentals } from '@/lib/rentals';
+import { getSales } from '@/lib/sales';
 
 const SITE = 'https://planbbrazil.com';
 
@@ -88,5 +89,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ]
     : [];
 
-  return [...staticPages, ...blogPages, ...propertyPages, ...reportPages, ...rentalPages];
+  const sales = await getSales();
+  const salePages: MetadataRoute.Sitemap = sales.map((s) => ({
+    url: `${SITE}/arenda/${s.code}`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.6,
+  }));
+
+  return [...staticPages, ...blogPages, ...propertyPages, ...reportPages, ...rentalPages, ...salePages];
 }

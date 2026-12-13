@@ -11,7 +11,7 @@ function SaleCard({ s }: { s: Sale }) {
   ].filter(Boolean).join(' · ');
   const tags = ['urgent', 'below_market'].filter((t) => s.tags?.includes(t));
   return (
-    <a href={saleWaLink(s)} target="_blank" rel="noopener noreferrer"
+    <a href={`/arenda/${s.code}`}
       className="group block rounded-xl overflow-hidden bg-cream-50 border border-gold-500/25 shadow-sm hover:shadow-md hover:border-gold-500/60 transition-all">
       <div className="relative aspect-[4/3] overflow-hidden bg-cream-200">
         {cover && (
@@ -32,7 +32,7 @@ function SaleCard({ s }: { s: Sale }) {
         <div className="text-sm text-gray-600">{s.district}</div>
         <div className="text-2xl font-bold leading-tight text-navy-900 font-heading">{brl(Number(s.price))}</div>
         {meta && <div className="mt-1 text-gray-700">{meta}</div>}
-        <div className="mt-3 text-sm font-semibold text-gold-700">Запросить подробности →</div>
+        <div className="mt-3 text-sm font-semibold text-gold-700">Смотреть объект →</div>
       </div>
     </a>
   );

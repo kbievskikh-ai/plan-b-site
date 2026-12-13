@@ -1,0 +1,71 @@
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import ForceRussian from '@/components/rental/ForceRussian';
+import Gallery from '@/components/rental/Gallery';
+import ContactButtons from '@/components/rental/ContactButtons';
+import { Sale, SALE_TAG_LABELS, saleWaLink } from '@/lib/sales';
+import { CONTACTS, TYPE_LABEL, brl, galleryPhoto } from '@/lib/rentals';
+
+export default function SalePage({ s }: { s: Sale }) {
+  const sold = s.status === 'sold';
+  const contact = CONTACTS.konstantin; // на продаже контакт всегда Константин
+  const list = [...(s.photos || [])];
+  const ci = s.cover_index ?? 0;
+  if (ci > 0 && list[ci]) list.unshift(...list.splice(ci, 1));
+  const photos = list.map((p) => galleryPhoto(p)).filter((u): u is string => !!u);
+  const tags = ['urgent', 'below_market'].filter((t) => s.tags?.includes(t));
+  const rows: [string, string | null][] = [
+    ['Тип', s.type ? TYPE_LABEL[s.type] : null],
+    ['Район', s.district],
+    ['Спальни', s.bedrooms != null ? String(s.bedrooms) : null],
+    ['Санузлы', s.bathrooms != null ? String(s.bathrooms) : null],
+    ['Площадь дома', s.area_m2 ? `${Number(s.area_m2)} м²` : null],
+    ['Участок', s.lot_m2 ? `${Number(s.lot_m2)} м²` : null],
+    ['Парковка', s.parking || null],
+    ['Кондоминиум', s.condo != null ? brl(Number(s.condo)) + ' / мес' : null],
+  ];
+  return (
+    <main className="min-h-screen bg-cream-100 text-navy-900">
+      <ForceRussian />
+      <Header />
+      <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
+        <a href="/arenda#hot-sale" className="text-sm text-gray-600 hover:text-gold-700">← Все предложения</a>
+        {sold && <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-3 text-lg font-semibold">Продан</div>}
+        <div className="mt-4 flex items-baseline justify-between flex-wrap gap-2">
+          <h1 className="font-heading text-3xl md:text-4xl font-bold text-navy-900">{s.type ? TYPE_LABEL[s.type] : 'Объект'} · {s.district}</h1>
+          <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 border border-gold-500/40 rounded-lg px-3 py-1.5">{s.code}</div>
+        </div>
+        <div className="mt-5"><Gallery photos={photos} video={s.video_url} alt={`${s.code}, ${s.district}`} ratio={list[0]?.w && list[0]?.h ? list[0].w / list[0].h : 4 / 3} /></div>
+        <div className="mt-6 grid md:grid-cols-5 gap-6">
+          <div className="md:col-span-3">
+            <div className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
+              <div className="text-gray-600">Цена</div>
+              <div className="text-4xl md:text-5xl font-bold text-navy-900 font-heading">{brl(Number(s.price))}</div>
+            </div>
+            {tags.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {tags.map((t) => <span key={t} className={`px-3 py-1.5 rounded-full text-sm ${t === 'urgent' ? 'bg-gold-400 text-navy-900 font-semibold' : 'bg-cream-200 text-navy-900 border border-gold-500/30'}`}>{SALE_TAG_LABELS[t]}</span>)}
+              </div>
+            )}
+            {s.description && <p className="mt-5 text-navy-900/90 text-lg leading-relaxed whitespace-pre-line">{s.description}</p>}
+          </div>
+          <div className="md:col-span-2">
+            <dl className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm divide-y divide-gold-500/20">
+              {rows.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-600">{k}</dt><dd className="font-medium text-right text-navy-900">{v}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </div>
+        {!sold && (
+          <div className="mt-8 rounded-2xl bg-cream-50 border border-gold-500/40 p-5 text-navy-900">
+            <div className="text-2xl font-bold mb-1">Код объекта: {s.code}</div>
+            <div className="text-gray-600 mb-4">Ведёт объект: {contact.name}</div>
+            <ContactButtons code={s.code} tg={contact.telegram} wa={saleWaLink(s)} name={contact.name} />
+          </div>
+        )}
+      </article>
+      <Footer />
+    </main>
+  );
+}
