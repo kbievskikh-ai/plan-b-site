@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getAllProperties } from '@/lib/properties-server';
 import { getAllResearch } from '@/lib/research-server';
 import { isHiddenProjectSlug } from '@/lib/hidden-projects';
+import { getRentals } from '@/lib/rentals';
 
 const SITE = 'https://planbbrazil.com';
 
@@ -73,5 +74,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn('[sitemap] failed to load research:', e);
   }
 
-  return [...staticPages, ...blogPages, ...propertyPages, ...reportPages];
+  // Аренда: в sitemap только активные и забронированные (сданные API не отдаёт в списке)
+  const rentals = await getRentals();
+  const rentalPages: MetadataRoute.Sitemap = rentals.length
+    ? [
+        { url: `${SITE}/arenda`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.8 },
+        ...rentals.map((r) => ({
+          url: `${SITE}/arenda/${r.code}`,
+          lastModified: now,
+          changeFrequency: 'weekly' as const,
+          priority: 0.6,
+        })),
+      ]
+    : [];
+
+  return [...staticPages, ...blogPages, ...propertyPages, ...reportPages, ...rentalPages];
 }

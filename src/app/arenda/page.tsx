@@ -1,0 +1,30 @@
+import type { Metadata } from 'next';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import RentalFeed from '@/components/rental/RentalFeed';
+import { getRentals } from '@/lib/rentals';
+
+export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: 'Долгосрочная аренда во Флорианополисе без комиссии | Plan B Brazil',
+  description: 'Квартиры и дома в долгосрочную аренду во Флорианополисе без комиссии. Итоговая сумма в месяц, залог и условия указаны в каждом объявлении.',
+  alternates: { canonical: 'https://planbbrazil.com/arenda' },
+};
+
+export default async function ArendaPage() {
+  const rentals = await getRentals();
+  return (
+    <main className="min-h-screen bg-cream-100">
+      <Header />
+      <section className="pt-28 pb-16 px-4 max-w-6xl mx-auto">
+        <h1 className="font-heading text-3xl md:text-5xl font-bold text-navy-900 leading-tight">
+          Долгосрочная аренда во Флорианополисе — <span className="text-gold-600">БЕЗ КОМИССИИ</span>
+        </h1>
+        <p className="mt-3 text-gray-600 text-lg">Показываем итоговую сумму в месяц: аренда, кондоминиум и IPTU.</p>
+        <div className="mt-8"><RentalFeed rentals={rentals} /></div>
+      </section>
+      <Footer />
+    </main>
+  );
+}

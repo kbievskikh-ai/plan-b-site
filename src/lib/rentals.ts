@@ -1,0 +1,125 @@
+// Витрина долгосрочной аренды (только RU). Данные — из plan-b-admin-api (/api/rentals).
+
+const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
+
+export interface RentalPhoto { url: string; w?: number; h?: number }
+
+export interface Rental {
+  code: string;
+  type?: string | null;
+  district: string;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  area_m2?: string | number | null;
+  furnished?: 'yes' | 'partial' | 'no' | null;
+  rent: string | number;
+  condo?: string | number | null;
+  iptu?: string | number | null;
+  deposit_text: string;
+  min_term?: string | null;
+  available_from?: string | null;
+  pets?: 'yes' | 'no' | null;
+  parking?: string | null;
+  sea_distance_m?: number | null;
+  description?: string | null;
+  contact: 'konstantin' | 'julia' | string;
+  tags: string[];
+  status: 'active' | 'booked' | 'rented';
+  photos: RentalPhoto[];
+  cover_index?: number | null;
+  video_url?: string | null;
+  created_at: string;
+}
+
+export const CONTACTS: Record<string, { name: string; telegram: string; whatsapp: string }> = {
+  konstantin: { name: 'Константин', telegram: 'https://t.me/KBIEVSKIKH', whatsapp: '5548988117424' },
+  julia: { name: 'Юля', telegram: 'https://t.me/+5548988634141', whatsapp: '5548988634141' },
+};
+
+export function waLink(r: Rental) {
+  const c = CONTACTS[r.contact] || CONTACTS.konstantin;
+  return `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(`Здравствуйте! Интересует объект ${r.code}`)}`;
+}
+export function tgLink(r: Rental) {
+  return (CONTACTS[r.contact] || CONTACTS.konstantin).telegram;
+}
+
+const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
+export const brl = (v: number) => 'R$\u00a0' + Math.round(v).toLocaleString('ru-RU').replace(/\u00a0/g, '\u00a0');
+
+// Итого в месяц. Если кондо или IPTU не указаны — честно пишем «от».
+export function monthlyTotal(r: Rental) {
+  const rent = num(r.rent) || 0, condo = num(r.condo), iptu = num(r.iptu);
+  const complete = condo !== null && iptu !== null;
+  return { value: rent + (condo || 0) + (iptu || 0), complete };
+}
+
+export const NEW_DAYS = 7;
+export function isNew(r: Rental, now = Date.now()) {
+  return now - new Date(r.created_at).getTime() < NEW_DAYS * 86400000;
+}
+
+export type TagKey = 'plan_b_choice' | 'new' | 'no_deposit' | 'below_market' | 'pets' | 'furnished' | 'sea';
+export const TAG_LABELS: Record<TagKey, string> = {
+  plan_b_choice: 'Выбор Plan B',
+  new: 'Новое',
+  no_deposit: 'Без залога',
+  below_market: 'Ниже рынка',
+  pets: 'Можно с животными',
+  furnished: 'С мебелью',
+  sea: 'У моря (до 500 м)',
+};
+const ORDER: TagKey[] = ['plan_b_choice', 'new', 'no_deposit', 'below_market', 'pets', 'furnished', 'sea'];
+
+export function computeTags(r: Rental): TagKey[] {
+  const s = new Set<TagKey>();
+  (r.tags || []).forEach((t) => { if (t in TAG_LABELS) s.add(t as TagKey); });
+  if (isNew(r)) s.add('new');
+  if (r.pets === 'yes') s.add('pets');
+  if (r.furnished === 'yes') s.add('furnished');
+  if (r.sea_distance_m != null && r.sea_distance_m <= 500) s.add('sea');
+  return ORDER.filter((t) => s.has(t));
+}
+
+export function sortRentals(list: Rental[]) {
+  return [...list].sort((a, b) => {
+    const ca = a.tags?.includes('plan_b_choice') ? 1 : 0, cb = b.tags?.includes('plan_b_choice') ? 1 : 0;
+    if (ca !== cb) return cb - ca;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+}
+
+export function coverUrl(r: Rental) {
+  const p = r.photos?.[r.cover_index ?? 0] || r.photos?.[0];
+  return p?.url || null;
+}
+
+export const TYPE_LABEL: Record<string, string> = { apartment: 'Квартира', house: 'Дом', studio: 'Студия' };
+export const FURN_LABEL: Record<string, string> = { yes: 'Да', partial: 'Частично', no: 'Нет' };
+
+export async function getRentals(): Promise<Rental[]> {
+  try {
+    const res = await fetch(`${API_URL}/api/rentals`, { next: { revalidate: 3600, tags: ['rentals'] } });
+    if (!res.ok) return [];
+    return (await res.json()).data as Rental[];
+  } catch { return []; }
+}
+
+export async function getRental(code: string): Promise<Rental | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/rentals/${encodeURIComponent(code)}`, { next: { revalidate: 3600, tags: ['rentals'] } });
+    if (!res.ok) return null;
+    return (await res.json()).data as Rental;
+  } catch { return null; }
+}
+
+export function similarRentals(all: Rental[], r: Rental, n = 3) {
+  const price = num(r.rent) || 0;
+  return all
+    .filter((x) => x.code !== r.code && x.status !== 'rented')
+    .map((x) => ({ x, score: (x.district === r.district ? 2 : 0) + (Math.abs((num(x.rent) || 0) - price) <= price * 0.3 ? 1 : 0) }))
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, n)
+    .map((s) => s.x);
+}

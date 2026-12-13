@@ -1,0 +1,130 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import Gallery from '@/components/rental/Gallery';
+import ContactButtons from '@/components/rental/ContactButtons';
+import RentalCard from '@/components/rental/RentalCard';
+import {
+  getRental, getRentals, similarRentals, computeTags, monthlyTotal, brl, tgLink, waLink,
+  TAG_LABELS, TYPE_LABEL, FURN_LABEL, CONTACTS,
+} from '@/lib/rentals';
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return (await getRentals()).map((r) => ({ code: r.code }));
+}
+
+export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
+  const r = await getRental(params.code);
+  if (!r) return { title: 'Объект не найден | Plan B Brazil', robots: { index: false } };
+  const { value, complete } = monthlyTotal(r);
+  const title = `${r.code} — аренда, ${r.district}, ${complete ? '' : 'от '}${brl(value)} в месяц | Plan B Brazil`;
+  return {
+    title,
+    description: `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}. Без комиссии. Итого в месяц ${complete ? '' : 'от '}${brl(value)}.`,
+    alternates: { canonical: `https://planbbrazil.com/arenda/${r.code}` },
+    robots: r.status === 'rented' ? { index: false, follow: true } : undefined,
+    openGraph: { images: r.photos?.[0]?.url ? [r.photos[0].url] : undefined },
+  };
+}
+
+export default async function RentalPage({ params }: { params: { code: string } }) {
+  const code = params.code.toUpperCase();
+  const r = await getRental(code);
+  if (!r) notFound();
+  const all = await getRentals();
+  const similar = similarRentals(all, r, 3);
+  const { value, complete } = monthlyTotal(r);
+  const tags = computeTags(r);
+  const rented = r.status === 'rented';
+  const contact = CONTACTS[r.contact] || CONTACTS.konstantin;
+
+  // Порядок: обложка первой
+  const photos = (r.photos || []).map((p) => p.url);
+  const ci = r.cover_index ?? 0;
+  if (ci > 0 && photos[ci]) photos.unshift(...photos.splice(ci, 1));
+
+  const rows: [string, string | null][] = [
+    ['Тип', r.type ? TYPE_LABEL[r.type] : null],
+    ['Район', r.district],
+    ['Спальни', r.bedrooms != null ? String(r.bedrooms) : null],
+    ['Санузлы', r.bathrooms != null ? String(r.bathrooms) : null],
+    ['Площадь', r.area_m2 ? `${Number(r.area_m2)} м²` : null],
+    ['Мебель', r.furnished ? FURN_LABEL[r.furnished] : null],
+    ['Аренда', brl(Number(r.rent)) + ' / мес'],
+    ['Кондоминиум', r.condo != null ? brl(Number(r.condo)) + ' / мес' : null],
+    ['IPTU', r.iptu != null ? brl(Number(r.iptu)) + ' / мес' : null],
+    ['Залог', r.deposit_text],
+    ['Мин. срок', r.min_term || null],
+    ['Свободна с', r.available_from || null],
+    ['Животные', r.pets ? (r.pets === 'yes' ? 'Можно' : 'Нельзя') : null],
+    ['Парковка', r.parking || null],
+    ['До моря', r.sea_distance_m != null ? `${r.sea_distance_m} м` : null],
+  ];
+
+  return (
+    <main className="min-h-screen bg-cream-100">
+      <Header />
+      <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
+        <a href="/arenda" className="text-sm text-gray-500">← Все объекты</a>
+        {rented && (
+          <div className="mt-3 rounded-xl bg-gray-800 text-white px-4 py-3 text-lg font-semibold">Объект уже сдан</div>
+        )}
+        {!rented && r.status === 'booked' && (
+          <div className="mt-3 rounded-xl bg-amber-500 text-white px-4 py-3 text-lg font-semibold">Забронирована</div>
+        )}
+        <div className="mt-4 flex items-baseline justify-between flex-wrap gap-2">
+          <h1 className="font-heading text-3xl md:text-4xl font-bold text-navy-900">
+            {r.type ? TYPE_LABEL[r.type] : 'Объект'} · {r.district}
+          </h1>
+          <div className="text-xl md:text-2xl font-bold text-navy-900 bg-gold-400/25 rounded-lg px-4 py-2">Код объекта: {r.code}</div>
+        </div>
+
+        <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} /></div>
+
+        <div className="mt-6 grid md:grid-cols-5 gap-6">
+          <div className="md:col-span-3">
+            <div className="rounded-2xl bg-white p-5 shadow-sm">
+              <div className="text-gray-500">Итого в месяц</div>
+              <div className="text-4xl md:text-5xl font-bold text-navy-900">{complete ? '' : 'от '}{brl(value)}</div>
+              {!complete && <div className="mt-1 text-sm text-gray-500">Кондоминиум и IPTU уточняйте у менеджера</div>}
+              <div className="mt-1 text-gold-700 font-semibold">Без комиссии</div>
+            </div>
+            {tags.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {tags.map((t) => <span key={t} className={`px-3 py-1.5 rounded-full text-sm ${t === 'plan_b_choice' ? 'bg-gold-400 text-navy-900 font-semibold' : 'bg-cream-200 text-gray-700'}`}>{TAG_LABELS[t]}</span>)}
+              </div>
+            )}
+            {r.description && <p className="mt-5 text-gray-800 text-lg leading-relaxed whitespace-pre-line">{r.description}</p>}
+          </div>
+          <div className="md:col-span-2">
+            <dl className="rounded-2xl bg-white p-5 shadow-sm divide-y divide-black/5">
+              {rows.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-500">{k}</dt><dd className="font-medium text-right text-navy-900">{v}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        {!rented && (
+          <div className="mt-8 rounded-2xl bg-navy-900 p-5 text-white">
+            <div className="text-2xl font-bold mb-1">Код объекта: {r.code}</div>
+            <div className="text-white/70 mb-4">Ведёт объект: {contact.name}</div>
+            <ContactButtons code={r.code} tg={tgLink(r)} wa={waLink(r)} name={contact.name} />
+          </div>
+        )}
+
+        {similar.length > 0 && (
+          <section className="mt-12">
+            <h2 className="font-heading text-2xl font-bold text-navy-900 mb-4">{rented ? 'Посмотрите другие объекты' : 'Похожие объекты'}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">{similar.map((s) => <RentalCard key={s.code} r={s} />)}</div>
+          </section>
+        )}
+      </article>
+      <Footer />
+    </main>
+  );
+}

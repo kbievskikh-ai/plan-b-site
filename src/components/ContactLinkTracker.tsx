@@ -73,6 +73,8 @@ export default function ContactLinkTracker() {
       if (!href) return;
       const channel = getChannel(href);
       if (!channel) return;
+      // Витрина аренды (/arenda) шлёт свои события rental_contact_*, не смешиваем с инвестиционными конверсиями.
+      if (window.location.pathname.startsWith('/arenda')) return;
       trackClick(window.location.pathname, channel);
     }
 
