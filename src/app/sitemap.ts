@@ -74,12 +74,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn('[sitemap] failed to load research:', e);
   }
 
-  // Аренда: в sitemap только активные и забронированные (сданные API не отдаёт в списке)
+  // Аренда: в sitemap только активные и забронированные (сданные в sitemap не попадают, у их страниц noindex)
   const rentals = await getRentals();
   const rentalPages: MetadataRoute.Sitemap = rentals.length
     ? [
         { url: `${SITE}/arenda`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.8 },
-        ...rentals.map((r) => ({
+        ...rentals.filter((r) => r.status !== 'rented').map((r) => ({
           url: `${SITE}/arenda/${r.code}`,
           lastModified: now,
           changeFrequency: 'weekly' as const,

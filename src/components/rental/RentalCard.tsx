@@ -15,9 +15,12 @@ export default function RentalCard({ r }: { r: Rental }) {
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt={`${r.code}, ${r.district}`} width={800} height={600} loading="lazy" decoding="async"
-            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            className={`absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ${r.status === 'rented' ? 'opacity-60 grayscale-[40%]' : ''}`} />
         )}
         <span className="absolute top-3 left-3 bg-cream-50/95 text-navy-900 border border-gold-500/60 text-sm font-semibold tracking-wide px-3 py-1 rounded-md">{r.code}</span>
+        {r.status === 'rented' && (
+          <span className="absolute top-3 right-3 bg-navy-900 text-cream-50 text-sm font-semibold px-3 py-1 rounded-md">Сдана</span>
+        )}
         {r.status === 'booked' && (
           <span className="absolute top-3 right-3 bg-gold-400 text-navy-900 text-sm font-semibold px-3 py-1 rounded-md">Забронирована</span>
         )}

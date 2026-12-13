@@ -29,6 +29,8 @@ export interface Rental {
   cover_index?: number | null;
   video_url?: string | null;
   created_at: string;
+  booked_at?: string | null;
+  rented_at?: string | null;
 }
 
 export const CONTACTS: Record<string, { name: string; telegram: string; whatsapp: string }> = {
@@ -83,6 +85,8 @@ export function computeTags(r: Rental): TagKey[] {
 
 export function sortRentals(list: Rental[]) {
   return [...list].sort((a, b) => {
+    const ra = a.status === 'rented' ? 1 : 0, rb = b.status === 'rented' ? 1 : 0; // сданные — в конец ленты
+    if (ra !== rb) return ra - rb;
     const ca = a.tags?.includes('plan_b_choice') ? 1 : 0, cb = b.tags?.includes('plan_b_choice') ? 1 : 0;
     if (ca !== cb) return cb - ca;
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();

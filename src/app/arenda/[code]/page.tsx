@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: { code: string } })
     title,
     description: `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}. Без комиссии. Аренда ${brl(Number(r.rent))} в месяц.`,
     alternates: { canonical: `https://planbbrazil.com/arenda/${r.code}` },
-    robots: r.status === 'rented' ? { index: false, follow: true } : undefined,
+    robots: r.status === 'rented' ? { index: false, follow: false, nocache: true } : undefined,
     openGraph: { images: r.photos?.[r.cover_index ?? 0]?.url ? [r.photos[r.cover_index ?? 0].url] : undefined },
   };
 }
@@ -76,7 +76,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
       <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
         <a href="/arenda" className="text-sm text-gray-600 hover:text-gold-700">← Все объекты</a>
         {rented && (
-          <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-3 text-lg font-semibold">Объект уже сдан</div>
+          <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-3 text-lg font-semibold">Сдана</div>
         )}
         {!rented && r.status === 'booked' && (
           <div className="mt-3 rounded-xl bg-gold-400 text-navy-900 px-4 py-3 text-lg font-semibold">Забронирована</div>
