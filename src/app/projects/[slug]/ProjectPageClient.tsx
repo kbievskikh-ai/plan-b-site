@@ -1636,8 +1636,8 @@ export default function ProjectPageClient({ property, slug }: { property: Proper
                   Konstantin Bievskikh
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 13 }}>
-                  <a href="tel:+5548988752300" style={{ color: '#ccc', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    📞 +55 (48) 98875-2300
+                  <a href="tel:+5548988117424" style={{ color: '#ccc', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    📞 +55 (48) 98811-7424
                   </a>
                   <a href="mailto:kbievskikh@planbbrazil.com" style={{ color: '#ccc', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
                     ✉️ kbievskikh@planbbrazil.com

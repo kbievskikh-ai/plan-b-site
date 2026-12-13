@@ -2,7 +2,7 @@
 
 const API_URL = 'https://plan-b-admin-api-production.up.railway.app';
 
-export interface RentalPhoto { url: string; w?: number; h?: number; improve?: boolean }
+export interface RentalPhoto { url: string; w?: number; h?: number; improve?: boolean; fy?: number }
 
 export interface Rental {
   code: string;
@@ -151,7 +151,15 @@ function cld(p: RentalPhoto | undefined, size: string): string | null {
 export function cardPhoto(p?: RentalPhoto) { return cld(p, 'c_fill,g_auto,ar_4:3,w_800'); }
 /** Галерея: единая рамка 4:3 для всех фото, c_fill + g_auto (обрезка по содержимому кадра).
  *  Без полей и c_pad. Трансформации на лету, оригиналы не трогаем. */
-export function galleryPhoto(p?: RentalPhoto) { return cld(p, 'c_fill,g_auto,ar_4:3,w_1400'); }
+export function galleryPhoto(p?: RentalPhoto) {
+  // ручная точка фокуса по вертикали (fy 0..1) для отдельных вертикальных кадров, где g_auto режет главное
+  if (p?.fy != null && p.w && p.h && p.w / p.h < 4 / 3) {
+    const ch = Math.round((p.w * 3) / 4);
+    const cy = Math.round(p.fy * p.h);
+    return cld(p, `c_crop,w_${p.w},h_${ch},g_xy_center,x_${Math.round(p.w / 2)},y_${cy}/c_scale,w_1400`);
+  }
+  return cld(p, 'c_fill,g_auto,ar_4:3,w_1400');
+}
 export function coverPhoto(r: Rental): RentalPhoto | undefined {
   return r.photos?.[r.cover_index ?? 0] || r.photos?.[0];
 }
