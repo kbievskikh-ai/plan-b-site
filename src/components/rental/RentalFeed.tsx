@@ -27,7 +27,7 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
   }, [rentals, district, beds, maxPrice, tags]);
 
   const toggle = (t: TagKey) => setTags((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]));
-  const sel = 'w-full rounded-xl border border-black/10 bg-white px-3 py-3 text-base';
+  const sel = 'w-full rounded-xl border border-gold-500/30 bg-cream-50 text-navy-900 placeholder:text-gray-500 px-3 py-3 text-base focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500';
 
   return (
     <div>
@@ -46,7 +46,7 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
       <div className="mt-3 flex flex-wrap gap-2">
         {FILTER_TAGS.map((t) => (
           <button key={t} onClick={() => toggle(t)} aria-pressed={tags.includes(t)}
-            className={`px-4 py-2 rounded-full text-sm border transition-colors ${tags.includes(t) ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-gray-700 border-black/10'}`}>
+            className={`px-4 py-2 rounded-full text-sm border transition-colors ${tags.includes(t) ? 'bg-gold-400 text-navy-900 border-gold-500 font-semibold' : 'bg-cream-50 text-navy-900 border-gold-500/30 hover:border-gold-500'}`}>
             {TAG_LABELS[t]}
           </button>
         ))}
@@ -54,7 +54,7 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {list.map((r) => <RentalCard key={r.code} r={r} />)}
       </div>
-      {list.length === 0 && <p className="mt-10 text-center text-gray-500">По этим фильтрам ничего нет. Сбросьте часть условий.</p>}
+      {list.length === 0 && <p className="mt-10 text-center text-gray-600">По этим фильтрам ничего нет. Сбросьте часть условий.</p>}
     </div>
   );
 }

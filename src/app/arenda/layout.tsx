@@ -1,5 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { PWA_SPLASH } from "@/lib/pwa-splash";
+
+// Витрина только в светлой теме: color-scheme фиксируем, чтобы телефон не перекрашивал в тёмную
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#14213D" };
 
 // Отдельная установка витрины аренды: своя иконка и манифест, открывает сразу /arenda
 export const metadata: Metadata = {
@@ -12,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function ArendaLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <div className="arenda-light" style={{ colorScheme: "light" }}>{children}</div>;
 }

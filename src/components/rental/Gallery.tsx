@@ -15,9 +15,9 @@ export default function Gallery({ photos, video, alt, ratio = 4 / 3 }: { photos:
   return (
     <div className="relative">
       <div ref={ref} onScroll={(e) => { const el = e.currentTarget; setI(Math.round(el.scrollLeft / el.clientWidth)); }}
-        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-lg bg-neutral-100" style={{ scrollbarWidth: 'none' }}>
+        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-lg bg-cream-200" style={{ scrollbarWidth: 'none' }}>
         {photos.map((u, k) => (
-          <div key={u} style={frame} className="snap-center shrink-0 w-full max-h-[78vh] flex items-center justify-center bg-neutral-100">
+          <div key={u} style={frame} className="snap-center shrink-0 w-full max-h-[78vh] flex items-center justify-center bg-cream-200">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={u} alt={`${alt}, фото ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" className="max-w-full max-h-full object-contain" />
           </div>
@@ -30,9 +30,9 @@ export default function Gallery({ photos, video, alt, ratio = 4 / 3 }: { photos:
       </div>
       {slides > 1 && (
         <>
-          <button onClick={() => go(i - 1)} aria-label="Назад" className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 items-center justify-center">‹</button>
-          <button onClick={() => go(i + 1)} aria-label="Вперёд" className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 items-center justify-center">›</button>
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/55 text-white text-xs px-3 py-1 rounded-full">{i + 1} / {slides}</div>
+          <button onClick={() => go(i - 1)} aria-label="Назад" className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-cream-50/95 text-navy-900 border border-gold-500/40 items-center justify-center">‹</button>
+          <button onClick={() => go(i + 1)} aria-label="Вперёд" className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-cream-50/95 text-navy-900 border border-gold-500/40 items-center justify-center">›</button>
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-cream-50/90 text-navy-900 border border-gold-500/40 text-xs px-3 py-1 rounded-full">{i + 1} / {slides}</div>
         </>
       )}
     </div>

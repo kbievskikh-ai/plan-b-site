@@ -66,53 +66,53 @@ export default async function RentalPage({ params }: { params: { code: string } 
   ];
 
   return (
-    <main className="min-h-screen bg-cream-100">
+    <main className="min-h-screen bg-cream-100 text-navy-900">
       <ForceRussian />
       <Header />
       <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
-        <a href="/arenda" className="text-sm text-gray-500">← Все объекты</a>
+        <a href="/arenda" className="text-sm text-gray-600 hover:text-gold-700">← Все объекты</a>
         {rented && (
-          <div className="mt-3 rounded-xl bg-gray-800 text-white px-4 py-3 text-lg font-semibold">Объект уже сдан</div>
+          <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-3 text-lg font-semibold">Объект уже сдан</div>
         )}
         {!rented && r.status === 'booked' && (
-          <div className="mt-3 rounded-xl bg-amber-500 text-white px-4 py-3 text-lg font-semibold">Забронирована</div>
+          <div className="mt-3 rounded-xl bg-gold-400 text-navy-900 px-4 py-3 text-lg font-semibold">Забронирована</div>
         )}
         <div className="mt-4 flex items-baseline justify-between flex-wrap gap-2">
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-navy-900">
             {r.type ? TYPE_LABEL[r.type] : 'Объект'} · {r.district}
           </h1>
-          <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 rounded-lg px-3 py-1.5">{r.code}</div>
+          <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 border border-gold-500/40 rounded-lg px-3 py-1.5">{r.code}</div>
         </div>
 
         <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} ratio={list[0]?.w && list[0]?.h ? list[0].w / list[0].h : 4 / 3} /></div>
 
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
-            <div className="rounded-2xl bg-white p-5 shadow-sm">
-              <div className="text-gray-500">Аренда в месяц</div>
+            <div className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
+              <div className="text-gray-600">Аренда в месяц</div>
               <div className="text-4xl md:text-5xl font-bold text-navy-900">{brl(Number(r.rent))}</div>
               <div className="mt-1 text-gold-700 font-semibold">Без комиссии</div>
             </div>
             {tags.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
-                {tags.map((t) => <span key={t} className={`px-3 py-1.5 rounded-full text-sm ${t === 'plan_b_choice' ? 'bg-gold-400 text-navy-900 font-semibold' : 'bg-cream-200 text-gray-700'}`}>{TAG_LABELS[t]}</span>)}
+                {tags.map((t) => <span key={t} className={`px-3 py-1.5 rounded-full text-sm ${t === 'plan_b_choice' ? 'bg-gold-400 text-navy-900 font-semibold' : 'bg-cream-200 text-navy-900 border border-gold-500/30'}`}>{TAG_LABELS[t]}</span>)}
               </div>
             )}
-            {r.description && <p className="mt-5 text-gray-800 text-lg leading-relaxed whitespace-pre-line">{r.description}</p>}
+            {r.description && <p className="mt-5 text-navy-900/90 text-lg leading-relaxed whitespace-pre-line">{r.description}</p>}
           </div>
           <div className="md:col-span-2">
-            <dl className="rounded-2xl bg-white p-5 shadow-sm divide-y divide-black/5">
+            <dl className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm divide-y divide-gold-500/20">
               {rows.filter(([, v]) => v).map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-500">{k}</dt><dd className="font-medium text-right text-navy-900">{v}</dd></div>
+                <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-gray-600">{k}</dt><dd className="font-medium text-right text-navy-900">{v}</dd></div>
               ))}
             </dl>
           </div>
         </div>
 
         {!rented && (
-          <div className="mt-8 rounded-2xl bg-navy-900 p-5 text-white">
+          <div className="mt-8 rounded-2xl bg-cream-50 border border-gold-500/40 p-5 text-navy-900">
             <div className="text-2xl font-bold mb-1">Код объекта: {r.code}</div>
-            <div className="text-white/70 mb-4">Ведёт объект: {contact.name}</div>
+            <div className="text-gray-600 mb-4">Ведёт объект: {contact.name}</div>
             <ContactButtons code={r.code} tg={tgLink(r)} wa={waLink(r)} name={contact.name} />
           </div>
         )}
