@@ -149,22 +149,9 @@ function cld(p: RentalPhoto | undefined, size: string): string | null {
 }
 /** Обложка ленты: 4:3, обрезка по содержимому. */
 export function cardPhoto(p?: RentalPhoto) { return cld(p, 'c_fill,g_auto,ar_4:3,w_800'); }
-/** Галерея: единая рамка 4:3 для всех фото.
- *  Обычные и горизонтальные — c_fill + g_auto (обрезка по содержимому кадра).
- *  Сильно вертикальные (уже 4:5) — целиком, c_pad на ivory #F9F6EF, чтобы не терять верх и низ.
- *  Это трансформации на лету, оригиналы не трогаем. */
-export const GALLERY_BG = '#F9F6EF';
-export function galleryPhoto(p?: RentalPhoto) {
-  if (!p?.url) return null;
-  const m = p.url.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/);
-  if (!m) return p.url;
-  const fix = p.improve === false ? [] : ['e_improve', 'e_auto_color'];
-  const tall = !!(p.w && p.h && p.w / p.h < 0.8);
-  const frame = tall ? 'c_pad,b_rgb:F9F6EF,ar_4:3,w_1400' : 'c_fill,g_auto,ar_4:3,w_1400';
-  // для pad сначала коррекция, потом поля — иначе улучшайзер красит ivory-фон
-  const chain = tall ? [...fix, frame] : [frame, ...fix];
-  return `${m[1]}${chain.join('/')}/q_auto:good,f_auto/${m[2]}`;
-}
+/** Галерея: единая рамка 4:3 для всех фото, c_fill + g_auto (обрезка по содержимому кадра).
+ *  Без полей и c_pad. Трансформации на лету, оригиналы не трогаем. */
+export function galleryPhoto(p?: RentalPhoto) { return cld(p, 'c_fill,g_auto,ar_4:3,w_1400'); }
 export function coverPhoto(r: Rental): RentalPhoto | undefined {
   return r.photos?.[r.cover_index ?? 0] || r.photos?.[0];
 }

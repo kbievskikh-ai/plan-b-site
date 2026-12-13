@@ -15,7 +15,7 @@ export default function Gallery({ photos, video, alt }: { photos: string[]; vide
   return (
     <div className="relative">
       <div ref={ref} onScroll={(e) => { const el = e.currentTarget; setI(Math.round(el.scrollLeft / el.clientWidth)); }}
-        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-lg" style={{ backgroundColor: '#F9F6EF', scrollbarWidth: 'none' }}>
+        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-lg" style={{ scrollbarWidth: 'none' }}>
         {photos.map((u, k) => (
           <div key={u} style={frame} className="snap-center shrink-0 w-full" >
             {/* eslint-disable-next-line @next/next/no-img-element */}
