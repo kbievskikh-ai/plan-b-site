@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ForceRussian from '@/components/rental/ForceRussian';
 import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
 import RentalCard from '@/components/rental/RentalCard';
@@ -67,6 +68,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
 
   return (
     <main className="min-h-screen bg-cream-100">
+      <ForceRussian />
       <Header />
       <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
         <a href="/arenda" className="text-sm text-gray-500">← Все объекты</a>
@@ -80,7 +82,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-navy-900">
             {r.type ? TYPE_LABEL[r.type] : 'Объект'} · {r.district}
           </h1>
-          <div className="text-xl md:text-2xl font-bold text-navy-900 bg-gold-400/25 rounded-lg px-4 py-2">Код объекта: {r.code}</div>
+          <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 rounded-lg px-3 py-1.5">{r.code}</div>
         </div>
 
         <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} /></div>

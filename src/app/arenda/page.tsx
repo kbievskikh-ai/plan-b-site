@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ForceRussian from '@/components/rental/ForceRussian';
 import RentalFeed from '@/components/rental/RentalFeed';
 import { getRentals } from '@/lib/rentals';
 
@@ -16,6 +17,7 @@ export default async function ArendaPage() {
   const rentals = await getRentals();
   return (
     <main className="min-h-screen bg-cream-100">
+      <ForceRussian />
       <Header />
       <section className="pt-28 pb-16 px-4 max-w-6xl mx-auto">
         <h1 className="font-heading text-3xl md:text-5xl font-bold text-navy-900 leading-tight">
