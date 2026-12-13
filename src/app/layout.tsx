@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
@@ -17,7 +17,14 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
 });
 
+import { PWA_SPLASH } from "@/lib/pwa-splash";
+
+export const viewport: Viewport = { themeColor: "#14213D" };
+
 export const metadata: Metadata = {
+  manifest: "/pwa/invest.webmanifest",
+  icons: { apple: [{ url: "/pwa/invest-apple-touch-icon-180.png", sizes: "180x180" }] },
+  appleWebApp: { capable: true, title: "Invest", statusBarStyle: "default", startupImage: PWA_SPLASH },
   title: "Plan B — Real Estate Investment in Brazil",
   description:
     "Independent real estate investment advisor in Santa Catarina, Brazil. Honest yield and risk analysis for foreign investors in Florianópolis, Balneário Camboriú, and coastal Santa Catarina.",
