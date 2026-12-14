@@ -172,3 +172,89 @@ section[id] {
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
+
+/* ── Partners marquee (TrustNetwork) ───────────────────────────── */
+.marquee {
+  --marquee-gap: 12px;
+  --marquee-card-w: 148px;
+  --marquee-card-h: 72px;
+  --marquee-logo-h: 44px;
+  --marquee-duration: 70s;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+@media (min-width: 640px) {
+  .marquee {
+    --marquee-gap: 16px;
+    --marquee-card-w: 188px;
+    --marquee-card-h: 88px;
+    --marquee-logo-h: 52px;
+    --marquee-duration: 60s;
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-left var(--marquee-duration) linear infinite;
+  will-change: transform;
+}
+.marquee[data-direction='right'] .marquee-track {
+  animation-name: marquee-right;
+}
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--marquee-gap);
+  padding-right: var(--marquee-gap);
+}
+.marquee-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--marquee-card-w);
+  width: var(--marquee-card-w);
+  height: var(--marquee-card-h);
+  padding: 8px 16px;
+  background: #fff;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 12px;
+  transition: box-shadow 0.3s ease;
+}
+a.marquee-card:hover,
+a.marquee-card:focus-visible {
+  box-shadow: 0 6px 18px rgb(20 33 61 / 0.12);
+}
+.marquee-logo {
+  display: block;
+  height: var(--marquee-logo-h);
+  width: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (hover: hover) {
+  .marquee-rows:hover .marquee-track { animation-play-state: paused; }
+}
+.marquee-rows:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: none;
+    mask-image: none;
+    scrollbar-width: none;
+  }
+  .marquee::-webkit-scrollbar { display: none; }
+  .marquee .marquee-track,
+  .marquee[data-direction='right'] .marquee-track { animation: none; transform: none; will-change: auto; }
+  .marquee-dup { display: none; }
+}

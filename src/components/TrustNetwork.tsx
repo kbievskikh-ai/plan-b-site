@@ -5,7 +5,7 @@ import { useLanguage } from '@/lib/i18n';
 
 // "Professional Network" trust section: real photos with named industry
 // contacts (real estate, legal, architecture, construction associations),
-// plus a row of organization/event logos. Sits below the About/BRICS blocks.
+// plus two infinite marquee rows of organization/event logos (8 + 8).
 // Photos: person + name + role, circular crop (consistent with existing
 // avatar treatment elsewhere on the site). Logos: rectangular cards on a
 // light plate so no logo gets cropped regardless of its native aspect ratio.
@@ -18,7 +18,9 @@ const PEOPLE = [
   { key: 'ilya', img: '/images/trust/ilya-piskulin.jpg' },
 ] as const;
 
-const LOGOS = [
+type Logo = { img: string; alt: string; href?: string; darkIcon?: boolean };
+
+const LOGOS: Logo[] = [
   { img: '/images/trust/bewiki-home.svg', alt: 'BeWiki', darkIcon: true },
   { img: '/images/trust/logo-real-parque.png', alt: 'Real Parque — Novo Norte' },
   { img: '/images/trust/logo-etazhi.jpg', alt: 'ЭТАЖИ (Etazhi)' },
@@ -36,6 +38,56 @@ const LOGOS = [
   { img: '/partners/gralha-imoveis-logo.jpg', alt: 'Gralha Imóveis', href: 'https://www.gralhaimoveis.com.br/' },
   { img: '/partners/dashcity-logo.jpg', alt: 'DASHCiTY', href: 'https://dashcity.com.br/' },
 ];
+
+function LogoCard({ logo, hidden }: { logo: Logo; hidden?: boolean }) {
+  const img = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={logo.img}
+      alt={hidden ? '' : logo.alt}
+      draggable={false}
+      className="marquee-logo"
+      style={logo.darkIcon ? { color: '#14213D' } : undefined}
+    />
+  );
+  return logo.href ? (
+    <a
+      href={logo.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="marquee-card"
+      aria-label={hidden ? undefined : logo.alt}
+      tabIndex={hidden ? -1 : undefined}
+    >
+      {img}
+    </a>
+  ) : (
+    <div className="marquee-card">{img}</div>
+  );
+}
+
+// Infinite marquee row. The group of logos is rendered twice and the track is
+// translated by exactly -50% (one group width incl. trailing gap), so the loop
+// seam is invisible. Pauses on hover/focus. With prefers-reduced-motion the
+// row becomes static and finger-scrollable (see globals.css).
+function MarqueeRow({ logos, direction }: { logos: Logo[]; direction: 'left' | 'right' }) {
+  return (
+    <div className="marquee" data-direction={direction}>
+      <div className="marquee-track">
+        <div className="marquee-group">
+          {logos.map((l) => (
+            <LogoCard key={l.alt} logo={l} />
+          ))}
+        </div>
+        <div className="marquee-group marquee-dup" aria-hidden="true">
+          {logos.map((l) => (
+            <LogoCard key={l.alt} logo={l} hidden />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function TrustNetwork() {
   const { t } = useLanguage();
@@ -90,7 +142,7 @@ export default function TrustNetwork() {
           ))}
         </div>
 
-        {/* Logos */}
+        {/* Logos — two infinite marquee rows, opposite directions */}
         <div>
           <div className="flex items-center justify-center gap-3 mb-6">
             <div className="w-8 h-[1px] bg-navy-900/15" />
@@ -99,30 +151,9 @@ export default function TrustNetwork() {
             </span>
             <div className="w-8 h-[1px] bg-navy-900/15" />
           </div>
-          <div className="flex sm:grid overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {LOGOS.map((logo) => {
-              const content = (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={logo.img}
-                    alt={logo.alt}
-                    className="max-w-full max-h-full object-contain"
-                    style={'darkIcon' in logo && logo.darkIcon ? { color: '#14213D' } : undefined}
-                  />
-                </>
-              );
-              const cardClass = "bg-white rounded-xl border border-navy-100 h-20 flex items-center justify-center px-4 py-3 hover:shadow-md transition-shadow duration-300 shrink-0 w-[42%] sm:w-auto snap-start";
-              return 'href' in logo && logo.href ? (
-                <a key={logo.alt} href={logo.href} target="_blank" rel="noopener noreferrer" className={cardClass}>
-                  {content}
-                </a>
-              ) : (
-                <div key={logo.alt} className={cardClass}>
-                  {content}
-                </div>
-              );
-            })}
+          <div className="marquee-rows flex flex-col gap-3 sm:gap-4">
+            <MarqueeRow logos={LOGOS.slice(0, 8)} direction="left" />
+            <MarqueeRow logos={LOGOS.slice(8, 16)} direction="right" />
           </div>
         </div>
       </div>
