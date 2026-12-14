@@ -39,12 +39,21 @@ export const CONTACTS: Record<string, { name: string; telegram: string; whatsapp
   julia: { name: 'Юлия', telegram: 'https://t.me/ubievskikh', whatsapp: '5548988634141' },
 };
 
+/** Текст первого сообщения: понятно, о чём речь (аренда или покупка), с кодом и ссылкой. */
+export function contactText(kind: 'rent' | 'sale', code: string) {
+  return `Здравствуйте! Интересует ${kind === 'rent' ? 'аренда' : 'покупка'}: объект ${code} (https://planbbrazil.com/arenda/${code})`;
+}
+export function waUrl(c: { whatsapp: string }, text: string) {
+  return `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+export function tgUrl(c: { telegram: string }, text: string) {
+  return `${c.telegram}?text=${encodeURIComponent(text)}`;
+}
 export function waLink(r: Rental) {
-  const c = CONTACTS[r.contact] || CONTACTS.konstantin;
-  return `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(`Здравствуйте! Интересует объект ${r.code}`)}`;
+  return waUrl(CONTACTS[r.contact] || CONTACTS.konstantin, contactText('rent', r.code));
 }
 export function tgLink(r: Rental) {
-  return (CONTACTS[r.contact] || CONTACTS.konstantin).telegram;
+  return tgUrl(CONTACTS[r.contact] || CONTACTS.konstantin, contactText('rent', r.code));
 }
 
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));

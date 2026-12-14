@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import ForceRussian from '@/components/rental/ForceRussian';
 import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
-import { Sale, SALE_TAG_LABELS, saleWaLink } from '@/lib/sales';
+import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, galleryPhoto } from '@/lib/rentals';
 
 export default function SalePage({ s }: { s: Sale }) {
@@ -61,7 +61,7 @@ export default function SalePage({ s }: { s: Sale }) {
           <div className="mt-8 rounded-2xl bg-cream-50 border border-gold-500/40 p-5 text-navy-900">
             <div className="text-2xl font-bold mb-1">Код объекта: {s.code}</div>
             <div className="text-gray-600 mb-4">Ведёт объект: {contact.name}</div>
-            <ContactButtons code={s.code} tg={contact.telegram} wa={saleWaLink(s)} name={contact.name} />
+            <ContactButtons code={s.code} tg={saleTgLink(s)} wa={saleWaLink(s)} name={contact.name} />
           </div>
         )}
       </article>

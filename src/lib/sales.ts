@@ -1,5 +1,5 @@
 // «Горячие предложения по покупке» (объекты «для жизни»). Отдельная база, не связана с инвест-каталогом.
-import { RentalPhoto, CONTACTS } from './rentals';
+import { RentalPhoto, CONTACTS, contactText, waUrl, tgUrl } from './rentals';
 
 const API_URL = process.env.RENTALS_API_URL || 'https://plan-b-admin-api-production.up.railway.app';
 
@@ -41,8 +41,10 @@ export async function getSale(code: string): Promise<Sale | null> {
   } catch { return null; }
 }
 
+const GENERIC_TEXT = 'Здравствуйте! Хочу подобрать недвижимость для жизни';
 export function saleWaLink(s?: Sale) {
-  const c = CONTACTS.konstantin; // на продаже контакт всегда Константин
-  const text = s ? `Здравствуйте! Интересует объект ${s.code}` : 'Здравствуйте! Хочу подобрать недвижимость для жизни';
-  return `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(text)}`;
+  return waUrl(CONTACTS.konstantin, s ? contactText('sale', s.code) : GENERIC_TEXT); // на продаже контакт всегда Константин
+}
+export function saleTgLink(s?: Sale) {
+  return tgUrl(CONTACTS.konstantin, s ? contactText('sale', s.code) : GENERIC_TEXT);
 }

@@ -1,4 +1,4 @@
-import { Sale, SALE_TAG_LABELS, saleWaLink } from '@/lib/sales';
+import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, cardPhoto } from '@/lib/rentals';
 
 function SaleCard({ s }: { s: Sale }) {
@@ -52,7 +52,7 @@ export default function SalesBlock({ sales }: { sales: Sale[] }) {
         <div className="font-heading text-xl md:text-2xl font-bold text-navy-900">Нужно другое? Напишите, подберу под вашу задачу</div>
         <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
           <a href={saleWaLink()} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#25D366] text-white font-semibold px-6 py-3.5">WhatsApp</a>
-          <a href={c.telegram} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#229ED9] text-white font-semibold px-6 py-3.5">Telegram</a>
+          <a href={saleTgLink()} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#229ED9] text-white font-semibold px-6 py-3.5">Telegram</a>
         </div>
       </div>
     </section>
