@@ -99,12 +99,13 @@ export function depositRowValue(r: Rental): string {
   if (m != null && m >= 3) return `Стандартный (${m} ${m >= 5 ? 'месяцев' : 'месяца'})`;
   return r.deposit_text;
 }
-export type DepositFilter = '' | 'le2' | 'le1' | 'zero';
+export type DepositFilter = '' | 'zero' | '1' | '2' | '3';
+/** Точное совпадение: 0 / 1 / 2, «3» = 3 и больше (стандарт). Не указан — только под «любой». */
 export function matchesDeposit(r: Rental, f: DepositFilter) {
   if (!f) return true;
   const m = r.deposit_months;
-  if (m == null) return false; // «не указано» под фильтр не попадает
-  return f === 'zero' ? m === 0 : f === 'le1' ? m <= 1 : m <= 2;
+  if (m == null) return false;
+  return f === 'zero' ? m === 0 : f === '3' ? m >= 3 : m === Number(f);
 }
 
 /** Порядок ленты: сданные в конец → «Выбор Plan B» → новые (до 7 дней) → остальные.
