@@ -2223,6 +2223,7 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  ready?: boolean; // сохранённый язык уже прочитан из localStorage
 }
 
 export const LanguageContext = createContext<LanguageContextType | null>(null);
@@ -2251,14 +2252,17 @@ function getNestedTranslation(obj: Translations, path: string): string {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => {
-    // Read from localStorage on initial render
-    if (typeof window !== 'undefined') {
+  // Начальное значение всегда 'en' — совпадает с серверным HTML (иначе ошибки гидрации React #418/#423/#425).
+  // Сохранённый язык применяем уже после монтирования.
+  const [language, setLanguage] = useState<Language>('en');
+  const [langReady, setLangReady] = useState(false);
+  useEffect(() => {
+    try {
       const saved = localStorage.getItem('planb_language') as Language;
-      if (saved && ['en', 'ru', 'pt'].includes(saved)) return saved;
-    }
-    return 'en';
-  });
+      if (saved && ['en', 'ru', 'pt'].includes(saved)) setLanguage(saved);
+    } catch { /* private mode */ }
+    setLangReady(true);
+  }, []);
 
   const t = useCallback((key: string): string => {
     const result = getNestedTranslation(translations[language], key);
@@ -2271,11 +2275,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   // Persist language to localStorage
   useEffect(() => {
-    localStorage.setItem('planb_language', language);
-  }, [language]);
+    if (!langReady) return; // не затираем сохранённый язык значением по умолчанию до чтения
+    try { localStorage.setItem('planb_language', language); } catch { /* private mode */ }
+  }, [language, langReady]);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, ready: langReady }}>
       {children}
     </LanguageContext.Provider>
   );
