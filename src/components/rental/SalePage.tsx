@@ -1,8 +1,6 @@
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import ForceRussian from '@/components/rental/ForceRussian';
 import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
+import FloatingContact from '@/components/rental/FloatingContact';
 import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, galleryPhoto } from '@/lib/rentals';
 
@@ -26,8 +24,6 @@ export default function SalePage({ s }: { s: Sale }) {
   ];
   return (
     <main className="min-h-screen bg-cream-100 text-navy-900">
-      <ForceRussian />
-      <Header />
       <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
         <a href="/arenda#hot-sale" className="text-sm text-gray-600 hover:text-gold-700">← Все предложения</a>
         {sold && <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-3 text-lg font-semibold">Продан</div>}
@@ -65,7 +61,7 @@ export default function SalePage({ s }: { s: Sale }) {
           </div>
         )}
       </article>
-      <Footer />
+      <FloatingContact wa={saleWaLink(s)} tg={saleTgLink(s)} name={contact.name} />
     </main>
   );
 }

@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import ForceRussian from '@/components/rental/ForceRussian';
 import RentalFeed from '@/components/rental/RentalFeed';
 import SalesBlock from '@/components/rental/SalesBlock';
-import { getRentals } from '@/lib/rentals';
+import NeedOther from '@/components/rental/NeedOther';
+import FloatingContact from '@/components/rental/FloatingContact';
+import { getRentals, CONTACTS, rentWaLink, rentTgLink } from '@/lib/rentals';
 import { getSales } from '@/lib/sales';
 
 export const revalidate = 3600;
@@ -19,8 +18,6 @@ export default async function ArendaPage() {
   const [rentals, sales] = await Promise.all([getRentals(), getSales()]);
   return (
     <main className="min-h-screen bg-cream-100">
-      <ForceRussian />
-      <Header />
       <section className="pt-28 pb-16 px-4 max-w-6xl mx-auto">
         <h1 className="font-heading text-3xl md:text-5xl font-bold text-navy-900 leading-tight">
           Аренда жилья во Флорианополисе — <span className="text-gold-600">без комиссии</span>
@@ -28,9 +25,10 @@ export default async function ArendaPage() {
         <p className="mt-3 text-gray-600 text-lg">Цена аренды в месяц, залог и условия указаны в каждом объявлении.</p>
         <p className="mt-2 text-sm text-gray-500">На рынке Флорианополиса обычно требуют залог 3 месяца. У нас — меньше, а часто и вовсе без залога.</p>
         <div className="mt-8"><RentalFeed rentals={rentals} /></div>
+        <NeedOther />
         <SalesBlock sales={sales} />
       </section>
-      <Footer />
+      <FloatingContact wa={rentWaLink()} tg={rentTgLink()} name={CONTACTS.julia.name} />
     </main>
   );
 }

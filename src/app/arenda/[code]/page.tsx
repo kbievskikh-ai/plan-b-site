@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import ForceRussian from '@/components/rental/ForceRussian';
 import Gallery from '@/components/rental/Gallery';
 import ContactButtons from '@/components/rental/ContactButtons';
+import FloatingContact from '@/components/rental/FloatingContact';
 import RentalCard from '@/components/rental/RentalCard';
 import DepositBadge from '@/components/rental/DepositBadge';
 import SalePage from '@/components/rental/SalePage';
@@ -60,7 +58,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
   const similar = similarRentals(all, r, 3);
   const tags = computeTags(r);
   const rented = r.status === 'rented';
-  const contact = CONTACTS[r.contact] || CONTACTS.konstantin;
+  const contact = CONTACTS.julia; // аренда всегда ведёт на Юлию
 
   // Порядок: обложка первой
   const list = [...(r.photos || [])];
@@ -88,8 +86,6 @@ export default async function RentalPage({ params }: { params: { code: string } 
 
   return (
     <main className="min-h-screen bg-cream-100 text-navy-900">
-      <ForceRussian />
-      <Header />
       <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
         <a href="/arenda" className="text-sm text-gray-600 hover:text-gold-700">← Все объекты</a>
         {rented && (
@@ -146,7 +142,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
           </section>
         )}
       </article>
-      <Footer />
+      <FloatingContact wa={waLink(r)} tg={tgLink(r)} name={contact.name} />
     </main>
   );
 }

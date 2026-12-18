@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import DepositBadge from './DepositBadge';
-import { Rental, TAG_LABELS, computeTags, depositBadge, coverPhoto, cardPhoto, brl, TYPE_LABEL } from '@/lib/rentals';
+import { Rental, TAG_LABELS, computeTags, depositBadge, coverPhoto, cardPhoto, brl, TYPE_LABEL, isNoDeposit } from '@/lib/rentals';
 
 export default function RentalCard({ r }: { r: Rental }) {
   const cover = cardPhoto(coverPhoto(r));
@@ -10,8 +10,9 @@ export default function RentalCard({ r }: { r: Rental }) {
     r.area_m2 ? `${Number(r.area_m2)} м²` : null,
     r.type ? TYPE_LABEL[r.type] : null,
   ].filter(Boolean).join(' · ');
+  const hot = isNoDeposit(r) && r.status !== 'rented'; // без залога: золотая рамка + плашка на фото
   return (
-    <Link href={`/arenda/${r.code}`} className="group block rounded-xl overflow-hidden bg-cream-50 border border-gold-500/25 shadow-sm hover:shadow-md hover:border-gold-500/60 transition-all">
+    <Link href={`/arenda/${r.code}`} className={`group block rounded-xl overflow-hidden bg-cream-50 transition-all ${hot ? 'border-2 border-gold-500 shadow-[0_0_0_3px_rgba(201,168,76,0.25),0_10px_30px_rgba(201,168,76,0.35)] hover:shadow-[0_0_0_3px_rgba(201,168,76,0.4),0_14px_36px_rgba(201,168,76,0.45)]' : 'border border-gold-500/25 shadow-sm hover:shadow-md hover:border-gold-500/60'}`}>
       <div className="relative aspect-[4/3] overflow-hidden bg-cream-200">
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -21,6 +22,9 @@ export default function RentalCard({ r }: { r: Rental }) {
         <span className="absolute top-3 left-3 bg-cream-50/95 text-navy-900 border border-gold-500/60 text-sm font-semibold tracking-wide px-3 py-1 rounded-md">{r.code}</span>
         {r.status === 'rented' && (
           <span className="absolute top-3 right-3 bg-navy-900 text-cream-50 text-sm font-semibold px-3 py-1 rounded-md">Сдана</span>
+        )}
+        {hot && (
+          <span className="nodep-pulse absolute bottom-3 left-3 bg-gold-400 text-navy-900 font-extrabold text-lg sm:text-xl leading-none px-4 py-2.5 rounded-full ring-2 ring-white/80 shadow-lg">Без залога!</span>
         )}
         {r.status === 'booked' && (
           <span className="absolute top-3 right-3 bg-gold-400 text-navy-900 text-sm font-semibold px-3 py-1 rounded-md">Забронирована</span>

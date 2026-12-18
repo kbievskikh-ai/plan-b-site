@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { PWA_SPLASH } from "@/lib/pwa-splash";
+import ArendaHeader from "@/components/rental/ArendaHeader";
+import ArendaFooter from "@/components/rental/ArendaFooter";
+import InvestBanner from "@/components/rental/InvestBanner";
 
 // Витрина только в светлой теме: color-scheme фиксируем, чтобы телефон не перекрашивал в тёмную
 export const viewport: Viewport = { colorScheme: "light", themeColor: "#14213D" };
@@ -15,5 +18,12 @@ export const metadata: Metadata = {
 };
 
 export default function ArendaLayout({ children }: { children: React.ReactNode }) {
-  return <div className="arenda-light" style={{ colorScheme: "light" }}>{children}</div>;
+  return (
+    <div className="arenda-light" style={{ colorScheme: "light" }}>
+      <ArendaHeader />
+      {children}
+      <InvestBanner />
+      <ArendaFooter />
+    </div>
+  );
 }

@@ -18,6 +18,7 @@ export interface Rental {
   deposit_text: string;
   deposit_months?: number | null; // 0 = без залога, null/undefined = не указано
   min_term?: string | null;
+  term_kind?: 'monthly' | 'long' | 'both' | null; // помесячно / долгосрочно / оба; null = не указано
   available_from?: string | null;
   pets?: 'yes' | 'no' | null;
   parking?: string | null;
@@ -49,12 +50,16 @@ export function waUrl(c: { whatsapp: string }, text: string) {
 export function tgUrl(c: { telegram: string }, text: string) {
   return `${c.telegram}?text=${encodeURIComponent(text)}`;
 }
-export function waLink(r: Rental) {
-  return waUrl(CONTACTS[r.contact] || CONTACTS.konstantin, contactText('rent', r.code));
+/** Аренда всегда ведёт на Юлию (правило Константина, 18.12), независимо от поля contact в базе. */
+export const RENT_GENERIC_TEXT = 'Здравствуйте! Хочу подобрать аренду во Флорианополисе.';
+export function rentWaLink(code?: string) {
+  return waUrl(CONTACTS.julia, code ? contactText('rent', code) : RENT_GENERIC_TEXT);
 }
-export function tgLink(r: Rental) {
-  return tgUrl(CONTACTS[r.contact] || CONTACTS.konstantin, contactText('rent', r.code));
+export function rentTgLink(code?: string) {
+  return tgUrl(CONTACTS.julia, code ? contactText('rent', code) : RENT_GENERIC_TEXT);
 }
+export function waLink(r: Rental) { return rentWaLink(r.code); }
+export function tgLink(r: Rental) { return tgUrl(CONTACTS.julia, contactText('rent', r.code)); }
 
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
 export const brl = (v: number) => 'R$\u00a0' + Math.round(v).toLocaleString('ru-RU').replace(/\u00a0/g, '\u00a0');
@@ -109,6 +114,18 @@ export function depositRowValue(r: Rental): string {
   return r.deposit_text;
 }
 export type DepositFilter = '' | 'zero' | '1' | '2' | '3';
+export type TermFilter = '' | 'monthly' | 'long';
+/** «Оба варианта» подходит под любой выбор; срок не указан — только под «любой». */
+export function matchesTerm(r: Rental, f: TermFilter) {
+  if (!f) return true;
+  if (!r.term_kind) return false;
+  return r.term_kind === 'both' || r.term_kind === f;
+}
+export type TypeFilter = '' | 'apartment' | 'house' | 'studio';
+export function matchesType(r: Rental, f: TypeFilter) {
+  return !f || r.type === f;
+}
+export const isNoDeposit = (r: Rental) => r.deposit_months === 0;
 /** Точное совпадение: 0 / 1 / 2, «3» = 3 и больше (стандарт). Не указан — только под «любой». */
 export function matchesDeposit(r: Rental, f: DepositFilter) {
   if (!f) return true;
@@ -117,13 +134,15 @@ export function matchesDeposit(r: Rental, f: DepositFilter) {
   return f === 'zero' ? m === 0 : f === '3' ? m >= 3 : m === Number(f);
 }
 
-/** Порядок ленты: сданные в конец → «Выбор Plan B» → новые (до 7 дней) → остальные.
+/** Порядок ленты: сданные в конец → без залога первыми → «Выбор Plan B» → новые (до 7 дней) → остальные.
  *  Внутри одной группы: меньше залог выше (0, 1, 2…; не указан — ниже), затем свежесть. */
 export function sortRentals(list: Rental[]) {
   const dep = (r: Rental) => (r.deposit_months == null ? 99 : r.deposit_months);
   return [...list].sort((a, b) => {
     const ra = a.status === 'rented' ? 1 : 0, rb = b.status === 'rented' ? 1 : 0; // сданные — в конец ленты
     if (ra !== rb) return ra - rb;
+    const za = isNoDeposit(a) ? 1 : 0, zb = isNoDeposit(b) ? 1 : 0; // «без залога» — первыми
+    if (za !== zb) return zb - za;
     const ca = a.tags?.includes('plan_b_choice') ? 1 : 0, cb = b.tags?.includes('plan_b_choice') ? 1 : 0;
     if (ca !== cb) return cb - ca;
     const na = isNew(a) ? 1 : 0, nb = isNew(b) ? 1 : 0;

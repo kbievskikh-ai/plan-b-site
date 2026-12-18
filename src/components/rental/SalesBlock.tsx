@@ -1,3 +1,4 @@
+import ContactPair from './ContactPair';
 import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, cardPhoto } from '@/lib/rentals';
 
@@ -44,15 +45,14 @@ export default function SalesBlock({ sales }: { sales: Sale[] }) {
   return (
     <section className="mt-16 pt-10 border-t border-gold-500/30" id="hot-sale">
       <h2 className="font-heading text-2xl md:text-4xl font-bold text-navy-900">Горячие предложения по покупке</h2>
-      <p className="mt-2 text-gray-600">Отобранные объекты для жизни. Условия, которые стоит увидеть первыми.</p>
+      <p className="mt-2 text-gray-600">Эти объекты у нас на эксклюзиве. Мы договариваемся с собственником напрямую, чтобы вы получили лучшую цену, рассрочку и удобную форму оплаты.</p>
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {sales.slice(0, 4).map((s) => <SaleCard key={s.code} s={s} />)}
       </div>
-      <div className="mt-8 rounded-2xl bg-cream-50 border border-gold-500/40 p-6 text-center">
-        <div className="font-heading text-xl md:text-2xl font-bold text-navy-900">Нужно другое? Напишите, подберу под вашу задачу</div>
-        <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
-          <a href={saleWaLink()} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#25D366] text-white font-semibold px-6 py-3.5">WhatsApp</a>
-          <a href={saleTgLink()} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#229ED9] text-white font-semibold px-6 py-3.5">Telegram</a>
+      <div className="mt-8 rounded-2xl bg-cream-50 border-2 border-gold-500/50 p-6 sm:p-8 text-center shadow-sm">
+        <div className="font-heading text-xl md:text-2xl font-bold text-navy-900">Хотите обсудить покупку? Напишите, расскажу условия</div>
+        <div className="mt-5">
+          <ContactPair wa={saleWaLink()} tg={saleTgLink()} name={c.name} />
         </div>
       </div>
     </section>
