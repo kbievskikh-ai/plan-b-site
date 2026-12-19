@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "Plan B Invest",
-  "short_name": "Invest",
+  "name": "Plan B Инвестиции",
+  "short_name": "Инвестиции",
   "description": "Plan B Brazil: инвестиции в недвижимость Санта-Катарины",
-  "lang": "en",
+  "lang": "ru",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

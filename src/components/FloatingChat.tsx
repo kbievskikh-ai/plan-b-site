@@ -14,7 +14,7 @@ import { useState } from 'react';
 export default function FloatingChat() {
   const [chatOpen, setChatOpen] = useState(false);
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed right-6 z-50 transition-[bottom] duration-300" style={{ bottom: 'calc(1.5rem + var(--install-banner-h, 0px))' }}>
       {chatOpen && (
         <div className="mb-4 flex flex-col gap-3 items-end">
           <a href="https://t.me/kbievskikh" target="_blank" rel="noopener noreferrer"

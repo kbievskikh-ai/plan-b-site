@@ -28,7 +28,7 @@ export default function FloatingContact({ wa, tg, name }: { wa: string; tg: stri
 
   const item = 'flex items-center gap-3 bg-white shadow-lg rounded-full pl-5 pr-2 py-2 hover:shadow-xl transition-shadow';
   return (
-    <div ref={ref} className="fixed right-4 sm:right-6 z-50" style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
+    <div ref={ref} className="fixed right-4 sm:right-6 z-50 transition-[bottom] duration-300" style={{ bottom: 'calc(max(1.25rem, env(safe-area-inset-bottom)) + var(--install-banner-h, 0px))' }}>
       {open && (
         <div className="mb-4 flex flex-col gap-3 items-end">
           <a href={tg} target="_blank" rel="noopener noreferrer" className={item}>
