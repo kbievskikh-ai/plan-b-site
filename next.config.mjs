@@ -15,6 +15,12 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      // www.planbbrazil.com -> planbbrazil.com (постоянный редирект, сохраняет путь и параметры)
+      { source: '/:path*', has: [{ type: 'host', value: 'www.planbbrazil.com' }], destination: 'https://planbbrazil.com/:path*', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

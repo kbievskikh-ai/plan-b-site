@@ -9,11 +9,16 @@ const SITE = 'https://planbbrazil.com';
 
 export const revalidate = 3600;
 
+// Языковые версии главной (hreflang в sitemap); остальные страницы только английские.
+const HOME_ALT = { en: SITE, ru: `${SITE}/ru`, pt: `${SITE}/pt`, 'x-default': SITE };
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: SITE, lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    { url: SITE, lastModified: now, changeFrequency: 'weekly', priority: 1, alternates: { languages: HOME_ALT } },
+    { url: `${SITE}/ru`, lastModified: now, changeFrequency: 'weekly', priority: 0.9, alternates: { languages: HOME_ALT } },
+    { url: `${SITE}/pt`, lastModified: now, changeFrequency: 'weekly', priority: 0.9, alternates: { languages: HOME_ALT } },
     { url: `${SITE}/platform`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/blog`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE}/privacy-policy`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },

@@ -5,9 +5,9 @@ import { LanguageProvider } from '@/lib/i18n';
 import { SettingsProvider } from '@/lib/settings';
 import InstallBanner from '@/components/InstallBanner';
 
-export default function Providers({ children }: { children: ReactNode }) {
+export default function Providers({ children, lang, persist }: { children: ReactNode; lang?: 'en' | 'ru' | 'pt'; persist?: boolean }) {
   return (
-    <LanguageProvider>
+    <LanguageProvider initialLanguage={lang} persist={persist}>
       <SettingsProvider>
         {children}
         <InstallBanner />

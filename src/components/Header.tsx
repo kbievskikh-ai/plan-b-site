@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { useLanguage } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -78,6 +79,11 @@ export default function Header() {
   }, []);
 
   const [langOpen, setLangOpen] = useState(false);
+  // На главной (/ /ru /pt) пункты меню — настоящие ссылки <a href>: краулер их видит и они работают без JS.
+  const pathname = usePathname();
+  const homeTrio = pathname === '/' || pathname === '/ru' || pathname === '/pt';
+  const Tag = (homeTrio ? 'a' : 'button') as React.ElementType;
+  const tagProps = (code: 'en' | 'ru' | 'pt') => (homeTrio ? { href: code === 'en' ? '/' : `/${code}`, hrefLang: code } : {});
   const languages: { code: 'en' | 'ru' | 'pt'; label: string }[] = [
     { code: 'en', label: 'EN' },
     { code: 'ru', label: 'RU' },
@@ -200,8 +206,8 @@ export default function Header() {
               {langOpen && (
                 <div className="absolute top-full mt-1 right-0 bg-navy-900 border border-white/10 rounded shadow-lg overflow-hidden z-50">
                   {languages.map((lang) => (
-                    <button
-                      key={lang.code}
+                    <Tag
+                      key={lang.code} {...tagProps(lang.code)}
                       onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
                       className={`flex items-center gap-2 w-full px-4 py-2 text-sm transition-colors ${
                         language === lang.code
@@ -211,7 +217,7 @@ export default function Header() {
                     >
                       <FlagIcon code={lang.code} className="w-4 h-3 rounded-sm" />
                       <span>{lang.label}</span>
-                    </button>
+                    </Tag>
                   ))}
                 </div>
               )}
@@ -252,8 +258,8 @@ export default function Header() {
               {langOpen && (
                 <div className="absolute top-full mt-1 right-0 bg-navy-900 border border-white/10 rounded shadow-lg overflow-hidden z-50">
                   {languages.map((lang) => (
-                    <button
-                      key={lang.code}
+                    <Tag
+                      key={lang.code} {...tagProps(lang.code)}
                       onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
                       className={`flex items-center gap-2 w-full px-3 py-1.5 text-xs transition-colors ${
                         language === lang.code
@@ -263,7 +269,7 @@ export default function Header() {
                     >
                       <FlagIcon code={lang.code} className="w-4 h-3 rounded-sm" />
                       <span>{lang.label}</span>
-                    </button>
+                    </Tag>
                   ))}
                 </div>
               )}

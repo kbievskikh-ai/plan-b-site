@@ -2251,12 +2251,15 @@ function getNestedTranslation(obj: Translations, path: string): string {
   return typeof current === 'string' ? current : path;
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
+export function LanguageProvider({ children, initialLanguage, persist }: { children: ReactNode; initialLanguage?: Language; persist?: boolean }) {
+  // initialLanguage задаёт язык маршрута (/ru, /pt, /arenda): сервер и клиент рендерят его сразу, localStorage не применяется.
+  // persist: запоминать ли выбор в localStorage (по умолчанию да, кроме страниц с жёстким языком без persist).
   // Начальное значение всегда 'en' — совпадает с серверным HTML (иначе ошибки гидрации React #418/#423/#425).
   // Сохранённый язык применяем уже после монтирования.
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>(initialLanguage ?? 'en');
   const [langReady, setLangReady] = useState(false);
   useEffect(() => {
+    if (initialLanguage) { setLangReady(true); return; }   // язык задан маршрутом
     try {
       const saved = localStorage.getItem('planb_language') as Language;
       if (saved && ['en', 'ru', 'pt'].includes(saved)) setLanguage(saved);
@@ -2276,6 +2279,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // Persist language to localStorage
   useEffect(() => {
     if (!langReady) return; // не затираем сохранённый язык значением по умолчанию до чтения
+    if (persist === false) return; // страницы с жёстким языком (/arenda) выбор не запоминают
     try { localStorage.setItem('planb_language', language); } catch { /* private mode */ }
   }, [language, langReady]);
 

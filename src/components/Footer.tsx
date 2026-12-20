@@ -133,6 +133,11 @@ export default function Footer() {
           </div>
         </div>
       </div>
+      <nav aria-label="Language" className="border-t border-white/10 py-4 text-center text-sm text-white/60">
+        <a href="/" hrefLang="en" className="hover:text-gold-400 mx-3">English</a>
+        <a href="/ru" hrefLang="ru" className="hover:text-gold-400 mx-3">Русский</a>
+        <a href="/pt" hrefLang="pt" className="hover:text-gold-400 mx-3">Português</a>
+      </nav>
     </footer>
   );
 }
