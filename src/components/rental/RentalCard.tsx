@@ -7,7 +7,7 @@ export default function RentalCard({ r }: { r: Rental }) {
   const cover = cardPhoto(coverPhoto(r));
   const tags = computeTags(r);
   const meta = [
-    r.bedrooms != null ? `${r.bedrooms} спальн.` : null,
+    r.bedrooms ? `${r.bedrooms} спальн.` : null,   // у студии (0) не пишем «0 спальн.»
     r.area_m2 ? `${Number(r.area_m2)} м²` : null,
     r.type ? TYPE_LABEL[r.type] : null,
   ].filter(Boolean).join(' · ');

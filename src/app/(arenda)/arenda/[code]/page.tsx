@@ -73,7 +73,7 @@ export default async function RentalPage({ params }: { params: { code: string } 
   const rows: [string, string | null][] = [
     ['Тип', r.type ? TYPE_LABEL[r.type] : null],
     ['Район', r.district],
-    ['Спальни', r.bedrooms != null ? String(r.bedrooms) : null],
+    ['Спальни', r.bedrooms ? String(r.bedrooms) : null],
     ['Санузлы', r.bathrooms != null ? String(r.bathrooms) : null],
     ['Площадь', r.area_m2 ? `${Number(r.area_m2)} м²` : null],
     ['Мебель', r.furnished ? FURN_LABEL[r.furnished] : null],
