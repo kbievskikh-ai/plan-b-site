@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Gallery from '@/components/rental/Gallery';
+import VideoPlayer from '@/components/rental/VideoPlayer';
+import { parseYouTube } from '@/lib/video';
+import { priceCut } from '@/lib/price-cut';
 import ContactButtons from '@/components/rental/ContactButtons';
 import FloatingContact from '@/components/rental/FloatingContact';
 import RentalCard from '@/components/rental/RentalCard';
@@ -58,7 +61,8 @@ export default async function RentalPage({ params }: { params: { code: string } 
   const similar = similarRentals(all, r, 3);
   const tags = computeTags(r);
   const rented = r.status === 'rented';
-  const contact = CONTACTS.julia; // аренда всегда ведёт на Юлию
+  const contact = CONTACTS.julia;
+  const cut = r.status !== 'rented' ? priceCut(r.old_rent, r.rent, r.price_cut_at) : null; // аренда всегда ведёт на Юлию
 
   // Порядок: обложка первой
   const list = [...(r.photos || [])];
@@ -101,13 +105,16 @@ export default async function RentalPage({ params }: { params: { code: string } 
           <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 border border-gold-500/40 rounded-lg px-3 py-1.5">{r.code}</div>
         </div>
 
-        <div className="mt-5"><Gallery photos={photos} video={r.video_url} alt={`${r.code}, ${r.district}`} /></div>
+        <div className="mt-5"><Gallery photos={photos} video={parseYouTube(r.video_url) ? null : r.video_url} alt={`${r.code}, ${r.district}`} /></div>
+        <VideoPlayer url={r.video_url} />
 
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
             <div className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
               <div className="text-gray-600">Аренда в месяц</div>
-              <div className="text-4xl md:text-5xl font-bold text-navy-900">{brl(Number(r.rent))}</div>
+              {cut && <div className="text-xl text-gray-400 line-through">{brl(cut.old)}</div>}
+              <div className={`text-4xl md:text-5xl font-bold ${cut ? 'text-gold-700' : 'text-navy-900'}`}>{brl(Number(r.rent))}</div>
+              {cut && <div className="mt-2 inline-block rounded-full border border-gold-400 bg-navy-900 px-3 py-1 text-sm font-bold text-gold-400">Снижение цены: −{brl(cut.diff)}</div>}
               <div className="mt-1 text-gold-700 font-semibold">Без комиссии</div>
               {depositBadge(r) && <div className="mt-3"><DepositBadge r={r} large /></div>}
             </div>

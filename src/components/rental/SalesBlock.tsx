@@ -1,8 +1,11 @@
 import ContactPair from './ContactPair';
+import { priceCut } from '@/lib/price-cut';
 import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, cardPhoto } from '@/lib/rentals';
 
 function SaleCard({ s }: { s: Sale }) {
+  const cut = priceCut(s.old_price, s.price, s.price_cut_at);
+  const hasVideo = !!s.video_url;
   const p = s.photos?.[s.cover_index ?? 0] || s.photos?.[0];
   const cover = cardPhoto(p);
   const meta = [
@@ -28,10 +31,17 @@ function SaleCard({ s }: { s: Sale }) {
             ))}
           </div>
         )}
+        {cut && (
+          <span className="absolute bottom-3 left-3 rounded-full border border-gold-400 bg-navy-900 px-3.5 py-2 text-base font-extrabold leading-none text-gold-400 shadow-lg sm:text-lg">−{brl(cut.diff)}</span>
+        )}
+        {hasVideo && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white">▶ Видео</span>
+        )}
       </div>
       <div className="p-4">
         <div className="text-sm text-gray-600">{s.district}</div>
-        <div className="text-2xl font-bold leading-tight text-navy-900 font-heading">{brl(Number(s.price))}</div>
+        {cut && <div className="mb-0.5 text-sm leading-none text-gray-400 line-through">{brl(cut.old)}</div>}
+        <div className={`text-2xl font-bold leading-tight font-heading ${cut ? 'text-gold-700' : 'text-navy-900'}`}>{brl(Number(s.price))}</div>
         {meta && <div className="mt-1 text-gray-700">{meta}</div>}
         <div className="mt-3 text-sm font-semibold text-gold-700">Смотреть объект →</div>
       </div>

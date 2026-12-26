@@ -1,10 +1,14 @@
 import Gallery from '@/components/rental/Gallery';
+import VideoPlayer from '@/components/rental/VideoPlayer';
+import { parseYouTube } from '@/lib/video';
+import { priceCut } from '@/lib/price-cut';
 import ContactButtons from '@/components/rental/ContactButtons';
 import FloatingContact from '@/components/rental/FloatingContact';
 import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, galleryPhoto } from '@/lib/rentals';
 
 export default function SalePage({ s }: { s: Sale }) {
+  const cut = priceCut(s.old_price, s.price, s.price_cut_at);
   const sold = s.status === 'sold';
   const contact = CONTACTS.konstantin; // на продаже контакт всегда Константин
   const list = [...(s.photos || [])];
@@ -31,12 +35,15 @@ export default function SalePage({ s }: { s: Sale }) {
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-navy-900">{s.type ? TYPE_LABEL[s.type] : 'Объект'} · {s.district}</h1>
           <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 border border-gold-500/40 rounded-lg px-3 py-1.5">{s.code}</div>
         </div>
-        <div className="mt-5"><Gallery photos={photos} video={s.video_url} alt={`${s.code}, ${s.district}`} /></div>
+        <div className="mt-5"><Gallery photos={photos} video={parseYouTube(s.video_url) ? null : s.video_url} alt={`${s.code}, ${s.district}`} /></div>
+        <VideoPlayer url={s.video_url} />
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
             <div className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
               <div className="text-gray-600">Цена</div>
-              <div className="text-4xl md:text-5xl font-bold text-navy-900 font-heading">{brl(Number(s.price))}</div>
+              {cut && <div className="text-xl text-gray-400 line-through">{brl(cut.old)}</div>}
+              <div className={`text-4xl md:text-5xl font-bold font-heading ${cut ? 'text-gold-700' : 'text-navy-900'}`}>{brl(Number(s.price))}</div>
+              {cut && <div className="mt-2 inline-block rounded-full border border-gold-400 bg-navy-900 px-3 py-1 text-sm font-bold text-gold-400">Снижение цены: −{brl(cut.diff)}</div>}
             </div>
             {tags.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">

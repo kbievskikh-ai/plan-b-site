@@ -21,6 +21,8 @@ export interface Sale {
   photos: RentalPhoto[];
   cover_index?: number | null;
   video_url?: string | null;
+  old_price?: number | string | null;  // цена до снижения
+  price_cut_at?: string | null;        // дата снижения (плашка 30 дней)
 }
 
 export const SALE_TAG_LABELS: Record<string, string> = { urgent: 'Срочно', below_market: 'Ниже рынка' };

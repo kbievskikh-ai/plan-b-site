@@ -1,3 +1,4 @@
+import { priceCut } from './price-cut';
 // Витрина долгосрочной аренды (только RU). Данные — из plan-b-admin-api (/api/rentals).
 
 const API_URL = process.env.RENTALS_API_URL || 'https://plan-b-admin-api-production.up.railway.app';
@@ -18,6 +19,8 @@ export interface Rental {
   deposit_text: string;
   deposit_months?: number | null; // 0 = без залога, null/undefined = не указано
   min_term?: string | null;
+  old_rent?: number | string | null;   // цена до снижения
+  price_cut_at?: string | null;       // дата снижения (плашка 30 дней)
   term_kind?: 'monthly' | 'long' | 'both' | null; // помесячно / долгосрочно / оба; null = не указано
   available_from?: string | null;
   pets?: 'yes' | 'no' | null;
@@ -143,6 +146,8 @@ export function sortRentals(list: Rental[]) {
     if (ra !== rb) return ra - rb;
     const za = isNoDeposit(a) ? 1 : 0, zb = isNoDeposit(b) ? 1 : 0; // «без залога» — первыми
     if (za !== zb) return zb - za;
+    const da = priceCut(a.old_rent, a.rent, a.price_cut_at) ? 1 : 0, db = priceCut(b.old_rent, b.rent, b.price_cut_at) ? 1 : 0; // со скидкой — сразу после «без залога»
+    if (da !== db) return db - da;
     const ca = a.tags?.includes('plan_b_choice') ? 1 : 0, cb = b.tags?.includes('plan_b_choice') ? 1 : 0;
     if (ca !== cb) return cb - ca;
     const na = isNew(a) ? 1 : 0, nb = isNew(b) ? 1 : 0;
