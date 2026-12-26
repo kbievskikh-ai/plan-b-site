@@ -54,6 +54,13 @@ export default function RentalCard({ r }: { r: Rental }) {
             ))}
           </div>
         )}
+        {r.notes && r.notes.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {r.notes.map((n) => (
+              <span key={n} className="rounded-full border border-gold-500 bg-gold-400/15 px-2.5 py-1 text-xs font-semibold text-navy-900">{n}</span>
+            ))}
+          </div>
+        )}
       </div>
     </Link>
   );

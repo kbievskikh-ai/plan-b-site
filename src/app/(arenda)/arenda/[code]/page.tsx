@@ -117,6 +117,13 @@ export default async function RentalPage({ params }: { params: { code: string } 
               {cut && <div className="mt-2 inline-block rounded-full border border-gold-400 bg-navy-900 px-3 py-1 text-sm font-bold text-gold-400">Снижение цены: −{brl(cut.diff)}</div>}
               <div className="mt-1 text-gold-700 font-semibold">Без комиссии</div>
               {depositBadge(r) && <div className="mt-3"><DepositBadge r={r} large /></div>}
+              {r.notes && r.notes.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {r.notes.map((n) => (
+                    <span key={n} className="rounded-full border border-gold-500 bg-gold-400/15 px-3 py-1.5 text-sm font-semibold text-navy-900">{n}</span>
+                  ))}
+                </div>
+              )}
             </div>
             {tags.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">

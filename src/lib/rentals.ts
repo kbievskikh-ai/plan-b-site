@@ -21,6 +21,7 @@ export interface Rental {
   min_term?: string | null;
   old_rent?: number | string | null;   // цена до снижения
   price_cut_at?: string | null;       // дата снижения (плашка 30 дней)
+  notes?: string[] | null;            // короткие пометки на карточке и странице
   term_kind?: 'monthly' | 'long' | 'both' | null; // помесячно / долгосрочно / оба; null = не указано
   available_from?: string | null;
   pets?: 'yes' | 'no' | null;
