@@ -5,17 +5,26 @@ import NeedOther from '@/components/rental/NeedOther';
 import ReviewsSummary from '@/components/rental/ReviewsSummary';
 import ReviewsBlock from '@/components/rental/ReviewsBlock';
 import FloatingContact from '@/components/rental/FloatingContact';
-import { getRentals, CONTACTS, rentWaLink, rentTgLink } from '@/lib/rentals';
+import { getRentals, sortRentals, CONTACTS, rentWaLink, rentTgLink } from '@/lib/rentals';
+import { ogImage } from '@/lib/share';
 import { getSales } from '@/lib/sales';
 import { getReviews } from '@/lib/reviews';
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: 'Долгосрочная аренда во Флорианополисе без комиссии | Plan B Brazil',
-  description: 'Квартиры и дома в долгосрочную аренду во Флорианополисе без комиссии. Цена аренды в месяц, залог и условия указаны в каждом объявлении.',
-  alternates: { canonical: 'https://planbbrazil.com/arenda' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const title = 'Аренда жилья во Флорианополисе без комиссии | Plan B Brazil';
+  const description = 'Квартиры и дома в долгосрочную аренду во Флорианополисе без комиссии. Цена аренды в месяц, залог и условия указаны в каждом объявлении.';
+  const first = sortRentals(await getRentals()).find((r) => r.status !== 'rented');
+  const image = ogImage(first?.photos?.[first.cover_index ?? 0]);
+  return {
+    title,
+    description,
+    alternates: { canonical: 'https://planbbrazil.com/arenda' },
+    openGraph: { type: 'website', siteName: 'Plan B Brazil', locale: 'ru_RU', url: 'https://planbbrazil.com/arenda', title, description, images: image ? [{ url: image, width: 1200, height: 630, alt: title }] : undefined },
+    twitter: { card: 'summary_large_image', title, description, images: image ? [image] : undefined },
+  };
+}
 
 export default async function ArendaPage() {
   const [rentals, sales, reviews] = await Promise.all([getRentals(), getSales(), getReviews()]);
