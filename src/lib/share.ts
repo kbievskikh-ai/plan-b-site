@@ -7,6 +7,7 @@ export const SITE = 'https://planbbrazil.com';
 /** Ссылка на объект для пересылки: ?utm_source=share (canonical страницы остаётся чистым). */
 export const objectShareUrl = (code: string) => `${SITE}/arenda/${code}?utm_source=share`;
 
+const endDot = (t: string) => (t.endsWith('.') ? t : t + '.');
 const TYPE_WORD: Record<string, string> = { apartment: 'квартира', house: 'дом', studio: 'студия', land: 'участок' };
 
 function bedsWord(n: number) {
@@ -24,7 +25,7 @@ export function rentalShareText(r: Rental): string {
   parts.push(`${brl(Number(r.rent))}/мес`);
   if (isNoDeposit(r)) parts.push('без залога');
   else if (r.deposit_months != null) parts.push(`залог ${r.deposit_months} мес.`);
-  return `Смотри, ${word} в аренду без комиссии: ${parts.join(', ')}.`;
+  return endDot(`Смотри, ${word} в аренду без комиссии: ${parts.join(', ')}`);
 }
 
 export function saleShareText(s: Sale): string {
@@ -32,7 +33,7 @@ export function saleShareText(s: Sale): string {
   const parts = [s.code, s.district];
   if (s.type !== 'studio' && s.bedrooms) parts.push(bedsWord(s.bedrooms));
   parts.push(brl(Number(s.price)));
-  return `Смотри, ${word} на продажу: ${parts.join(', ')}.`;
+  return endDot(`Смотри, ${word} на продажу: ${parts.join(', ')}`);
 }
 
 /** og:image 1200x630 из Cloudinary: лёгкий JPEG (WhatsApp не показывает превью тяжелее ~300 КБ). */
@@ -93,5 +94,5 @@ export function selectionShareText(f: Filters): string {
   if (f.maxPrice) parts.push(`до ${brl(Number(f.maxPrice))}`);
   if (f.deposit) parts.push(f.deposit === 'zero' ? 'без залога' : f.deposit === '3' ? 'залог 3 мес.' : `залог ${f.deposit} мес.`);
   if (f.term) parts.push(f.term === 'long' ? 'долгосрочно' : 'помесячно');
-  return `Подборка ${(f.type && what[f.type]) || 'квартир'} в аренду без комиссии${parts.length ? ': ' + parts.join(', ') : ''}.`;
+  return endDot(`Подборка ${(f.type && what[f.type]) || 'квартир'} в аренду без комиссии${parts.length ? ': ' + parts.join(', ') : ''}`);
 }
