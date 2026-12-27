@@ -47,8 +47,10 @@ export default function SalePage({ s }: { s: Sale }) {
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
             <div className="relative rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
-              <ShareButton variant="full" kind="sale" code={s.code} text={saleShareText(s)} url={objectShareUrl(s.code)} className="absolute right-4 top-4 !py-2" />
-              <div className="text-gray-600">Цена</div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-gray-600">Цена</div>
+                <ShareButton variant="full" kind="sale" code={s.code} text={saleShareText(s)} url={objectShareUrl(s.code)} className="!px-3 !py-1.5 !text-sm" />
+              </div>
               {cut && <div className="text-xl text-gray-400 line-through">{brl(cut.old)}</div>}
               <div className={`text-4xl md:text-5xl font-bold font-heading ${cut ? 'text-gold-700' : 'text-navy-900'}`}>{brl(Number(s.price))}</div>
               {cut && <div className="mt-2 inline-block rounded-full border border-gold-400 bg-navy-900 px-3 py-1 text-sm font-bold text-gold-400">Снижение цены: −{brl(cut.diff)}</div>}
