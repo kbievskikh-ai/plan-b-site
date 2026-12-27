@@ -1,11 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Rental, DepositFilter, TermFilter, TypeFilter,
   matchesDeposit, matchesTerm, matchesType, sortRentals,
 } from '@/lib/rentals';
+import { FILTER_KEYS, filtersFromSearch, filtersToParams, selectionShareText, selectionShareUrl } from '@/lib/share';
 import RentalCard from './RentalCard';
+import ShareButton from './ShareButton';
+
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
   const [beds, setBeds] = useState('');
@@ -14,6 +18,26 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
   const [term, setTerm] = useState<TermFilter>('');
   const [type, setType] = useState<TypeFilter>('');
   const [open, setOpen] = useState(false); // только телефон: фильтры свёрнуты в кнопку
+  const ready = useRef(false);             // первый проход эффекта записи пропускаем, чтобы не стереть фильтры из адреса
+
+  // Фильтры из адреса: /arenda?spalni=2&do=6000&zalog=1&srok=dolgo&tip=kvartira.
+  // Читаем на клиенте (HTML на сервере остаётся полным списком для поисковиков).
+  useIsoLayoutEffect(() => {
+    const f = filtersFromSearch(window.location.search);
+    setBeds(f.beds); setMaxPrice(f.maxPrice); setDeposit(f.deposit); setTerm(f.term); setType(f.type);
+    if (Object.values(f).some(Boolean)) setOpen(true);
+  }, []);
+
+  // Выбор фильтров пишем в адрес через replaceState: «Назад» уводит со страницы, а не листает фильтры.
+  useEffect(() => {
+    if (!ready.current) { ready.current = true; return; }   // первый проход (до применения адреса) адрес не трогает
+    const p = new URLSearchParams(window.location.search);
+    FILTER_KEYS.forEach((k) => p.delete(k));
+    filtersToParams({ beds, maxPrice, deposit, term, type }).forEach((v, k) => p.set(k, v));
+    const qs = p.toString();
+    const next = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+    if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(window.history.state, '', next);
+  }, [beds, maxPrice, deposit, term, type]);
 
   const bedOptions = useMemo(() => Array.from(new Set(rentals.map((r) => r.bedrooms).filter((b): b is number => b != null))).sort(), [rentals]);
 
@@ -28,6 +52,7 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
 
   const active = [maxPrice, beds, deposit, term, type].filter(Boolean).length;
   const reset = () => { setMaxPrice(''); setBeds(''); setDeposit(''); setTerm(''); setType(''); };
+  const filters = { beds, maxPrice, deposit, term, type };
 
   const sel = 'w-full rounded-xl border border-gold-500/30 bg-cream-50 text-navy-900 placeholder:text-gray-500 px-3 py-3 text-base focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500';
 
@@ -72,9 +97,12 @@ export default function RentalFeed({ rentals }: { rentals: Rental[] }) {
       </div>
 
       {active > 0 && (
-        <button type="button" onClick={reset} className="mt-3 text-sm font-semibold text-gold-700 hover:text-navy-900 underline underline-offset-4">
-          Сбросить фильтры
-        </button>
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <ShareButton variant="full" kind="selection" label="Поделиться подборкой" text={selectionShareText(filters)} url={selectionShareUrl(filters)} />
+          <button type="button" onClick={reset} className="text-sm font-semibold text-gold-700 hover:text-navy-900 underline underline-offset-4">
+            Сбросить фильтры
+          </button>
+        </div>
       )}
 
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

@@ -4,6 +4,8 @@ import { parseYouTube } from '@/lib/video';
 import { priceCut } from '@/lib/price-cut';
 import ContactButtons from '@/components/rental/ContactButtons';
 import FloatingContact from '@/components/rental/FloatingContact';
+import ShareButton from '@/components/rental/ShareButton';
+import { objectShareUrl, saleShareText } from '@/lib/share';
 import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, galleryPhoto } from '@/lib/rentals';
 
@@ -30,7 +32,12 @@ export default function SalePage({ s }: { s: Sale }) {
     <main className="min-h-screen bg-cream-100 text-navy-900">
       <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
         <a href="/arenda#hot-sale" className="text-sm text-gray-600 hover:text-gold-700">← Все предложения</a>
-        {sold && <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-3 text-lg font-semibold">Продан</div>}
+        {sold && (
+          <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-4">
+            <div className="text-lg font-semibold">Этот объект уже продан</div>
+            <a href="/arenda" className="mt-3 inline-block rounded-xl bg-navy-900 px-5 py-3 text-base font-semibold text-cream-50 hover:bg-navy-800">Смотреть доступные объекты</a>
+          </div>
+        )}
         <div className="mt-4 flex items-baseline justify-between flex-wrap gap-2">
           <h1 className="font-heading text-3xl md:text-4xl font-bold text-navy-900">{s.type ? TYPE_LABEL[s.type] : 'Объект'} · {s.district}</h1>
           <div className="text-sm font-semibold text-navy-900 bg-gold-400/25 border border-gold-500/40 rounded-lg px-3 py-1.5">{s.code}</div>
@@ -39,7 +46,8 @@ export default function SalePage({ s }: { s: Sale }) {
         <VideoPlayer url={s.video_url} />
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
-            <div className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
+            <div className="relative rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
+              <ShareButton variant="full" kind="sale" code={s.code} text={saleShareText(s)} url={objectShareUrl(s.code)} className="absolute right-4 top-4 !py-2" />
               <div className="text-gray-600">Цена</div>
               {cut && <div className="text-xl text-gray-400 line-through">{brl(cut.old)}</div>}
               <div className={`text-4xl md:text-5xl font-bold font-heading ${cut ? 'text-gold-700' : 'text-navy-900'}`}>{brl(Number(s.price))}</div>

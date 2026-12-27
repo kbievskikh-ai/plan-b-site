@@ -125,7 +125,7 @@ export function matchesTerm(r: Rental, f: TermFilter) {
   if (!r.term_kind) return false;
   return r.term_kind === 'both' || r.term_kind === f;
 }
-export type TypeFilter = '' | 'apartment' | 'house' | 'studio';
+export type TypeFilter = '' | 'apartment' | 'house' | 'studio' | 'land';
 export function matchesType(r: Rental, f: TypeFilter) {
   return !f || r.type === f;
 }

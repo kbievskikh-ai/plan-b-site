@@ -1,4 +1,6 @@
 import ContactPair from './ContactPair';
+import ShareButton from './ShareButton';
+import { objectShareUrl, saleShareText } from '@/lib/share';
 import { priceCut } from '@/lib/price-cut';
 import { Sale, SALE_TAG_LABELS, saleWaLink, saleTgLink } from '@/lib/sales';
 import { CONTACTS, TYPE_LABEL, brl, cardPhoto } from '@/lib/rentals';
@@ -38,8 +40,9 @@ function SaleCard({ s }: { s: Sale }) {
           <span className="absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white">▶ Видео</span>
         )}
       </div>
-      <div className="p-4">
-        <div className="text-sm text-gray-600">{s.district}</div>
+      <div className="relative p-4">
+        <ShareButton variant="icon" kind="sale" code={s.code} text={saleShareText(s)} url={objectShareUrl(s.code)} className="absolute right-3 top-3" />
+        <div className="text-sm text-gray-600 pr-12">{s.district}</div>
         {cut && <div className="mb-0.5 text-sm leading-none text-gray-400 line-through">{brl(cut.old)}</div>}
         <div className={`text-2xl font-bold leading-tight font-heading ${cut ? 'text-gold-700' : 'text-navy-900'}`}>{brl(Number(s.price))}</div>
         {meta && <div className="mt-1 text-gray-700">{meta}</div>}

@@ -10,8 +10,10 @@ import RentalCard from '@/components/rental/RentalCard';
 import DepositBadge from '@/components/rental/DepositBadge';
 import SalePage from '@/components/rental/SalePage';
 import { getSale } from '@/lib/sales';
+import ShareButton from '@/components/rental/ShareButton';
+import { objectShareUrl, rentalShareText, ogImage } from '@/lib/share';
 import {
-  getRental, getRentals, getRentalAlias, galleryPhoto, similarRentals, computeTags, depositBadge, depositRowValue, brl, tgLink, waLink,
+  getRental, getRentals, getRentalAlias, galleryPhoto, similarRentals, computeTags, depositBadge, depositRowValue, isNoDeposit, brl, tgLink, waLink,
   TAG_LABELS, TYPE_LABEL, FURN_LABEL, CONTACTS,
 } from '@/lib/rentals';
 
@@ -32,7 +34,12 @@ export async function generateMetadata({ params }: { params: { code: string } })
         description: `${s.type ? TYPE_LABEL[s.type] + ', ' : ''}${s.district}. ${s.description?.slice(0, 140) || ''}`,
         alternates: { canonical: `https://planbbrazil.com/arenda/${s.code}` },
         robots: s.status === 'sold' ? { index: false, follow: true } : undefined,
-        openGraph: { images: s.photos?.[s.cover_index ?? 0]?.url ? [s.photos[s.cover_index ?? 0].url] : undefined },
+        ...socialCards(
+          `${s.code} · ${s.district} · ${brl(Number(s.price))}`,
+          `${s.type ? TYPE_LABEL[s.type] + ', ' : ''}${s.district}.${s.bedrooms ? ` ${s.bedrooms} спальн.` : ''} Продажа ${brl(Number(s.price))}. Plan B Brazil.`,
+          `https://planbbrazil.com/arenda/${s.code}`,
+          ogImage(s.photos?.[s.cover_index ?? 0]),
+        ),
       };
     }
   }
@@ -43,7 +50,20 @@ export async function generateMetadata({ params }: { params: { code: string } })
     description: `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}. Без комиссии. Аренда ${brl(Number(r.rent))} в месяц.`,
     alternates: { canonical: `https://planbbrazil.com/arenda/${r.code}` },
     robots: r.status === 'rented' ? { index: false, follow: true } : undefined,
-    openGraph: { images: r.photos?.[r.cover_index ?? 0]?.url ? [r.photos[r.cover_index ?? 0].url] : undefined },
+    ...socialCards(
+      `${r.code} · ${r.district} · ${brl(Number(r.rent))}/мес`,
+      `${r.type ? TYPE_LABEL[r.type] + ', ' : ''}${r.district}.${r.type !== 'studio' && r.bedrooms ? ` ${r.bedrooms} спальн.` : ''} Без комиссии. ${isNoDeposit(r) ? 'Без залога.' : r.deposit_months != null ? `Залог ${r.deposit_months} мес.` : ''}`.trim(),
+      `https://planbbrazil.com/arenda/${r.code}`,
+      ogImage(r.photos?.[r.cover_index ?? 0]),
+    ),
+  };
+}
+
+// Превью ссылки в Telegram/WhatsApp: свои og:title, og:description, og:image (обложка объекта 1200x630) и twitter:card
+function socialCards(title: string, description: string, url: string, image?: string): Pick<Metadata, 'openGraph' | 'twitter'> {
+  return {
+    openGraph: { type: 'website', siteName: 'Plan B Brazil', locale: 'ru_RU', url, title, description, images: image ? [{ url: image, width: 1200, height: 630, alt: title }] : undefined },
+    twitter: { card: 'summary_large_image', title, description, images: image ? [image] : undefined },
   };
 }
 
@@ -93,7 +113,10 @@ export default async function RentalPage({ params }: { params: { code: string } 
       <article className="pt-28 pb-16 px-4 max-w-5xl mx-auto">
         <a href="/arenda" className="text-sm text-gray-600 hover:text-gold-700">← Все объекты</a>
         {rented && (
-          <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-3 text-lg font-semibold">Сдана</div>
+          <div className="mt-3 rounded-xl bg-cream-200 text-navy-900 border border-gold-500/40 px-4 py-4">
+            <div className="text-lg font-semibold">Этот объект уже сдан</div>
+            <a href="/arenda" className="mt-3 inline-block rounded-xl bg-navy-900 px-5 py-3 text-base font-semibold text-cream-50 hover:bg-navy-800">Смотреть доступные квартиры</a>
+          </div>
         )}
         {!rented && r.status === 'booked' && (
           <div className="mt-3 rounded-xl bg-gold-400 text-navy-900 px-4 py-3 text-lg font-semibold">Забронирована</div>
@@ -110,7 +133,8 @@ export default async function RentalPage({ params }: { params: { code: string } 
 
         <div className="mt-6 grid md:grid-cols-5 gap-6">
           <div className="md:col-span-3">
-            <div className="rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
+            <div className="relative rounded-2xl bg-cream-50 border border-gold-500/25 p-5 shadow-sm">
+              <ShareButton variant="full" kind="rental" code={r.code} text={rentalShareText(r)} url={objectShareUrl(r.code)} className="absolute right-4 top-4 !py-2" />
               <div className="text-gray-600">Аренда в месяц</div>
               {cut && <div className="text-xl text-gray-400 line-through">{brl(cut.old)}</div>}
               <div className={`text-4xl md:text-5xl font-bold ${cut ? 'text-gold-700' : 'text-navy-900'}`}>{brl(Number(r.rent))}</div>
